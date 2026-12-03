@@ -1,0 +1,84 @@
+.cake-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 26px;
+  border: 0;
+  border-radius: var(--cake-radius-dialog, 32px);
+  color: var(--cake-popup-text);
+  background: var(--cake-popup);
+  box-shadow: var(--cake-shadow);
+  font: inherit;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  outline: none;
+  // Closing keeps the dialog in the top layer for the exit transition where the browser supports it.
+  opacity: 0;
+  transition:
+    opacity var(--cake-fast) var(--cake-ease),
+    overlay var(--cake-fast) allow-discrete,
+    display var(--cake-fast) allow-discrete;
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transition-duration: var(--cake-normal);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  &::backdrop {
+    background: var(--cake-backdrop);
+    opacity: 0;
+    transition:
+      opacity var(--cake-fast) var(--cake-ease),
+      overlay var(--cake-fast) allow-discrete,
+      display var(--cake-fast) allow-discrete;
+  }
+  &[open]::backdrop {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .cake-dialog-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .cake-dialog-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .cake-dialog-description {
+    flex: none;
+    color: var(--cake-muted);
+    margin: 10px 0 0;
+    font-size: 13px;
+  }
+  .cake-dialog-body {
+    --cake-scrollbar-inset-block: 2px;
+    --cake-scrollbar-inset-start: initial;
+    --cake-scrollbar-inset-end: initial;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .cake-dialog-footer {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 26px;
+  }
+}

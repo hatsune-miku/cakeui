@@ -1,0 +1,37 @@
+.cake-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--cake-progress-height);
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--cake-progress-track);
+  accent-color: var(--cake-accent);
+  &::-webkit-progress-bar {
+    // The outer track already owns the translucent fill; painting it twice darkens pink.
+    background: transparent;
+    border-radius: inherit;
+  }
+  &::-webkit-progress-value {
+    background: var(--cake-accent);
+    border-radius: inherit;
+    transition: width var(--cake-normal) var(--cake-ease);
+  }
+  &::-moz-progress-bar {
+    background: var(--cake-accent);
+    border-radius: inherit;
+  }
+  &:indeterminate {
+    background: var(--cake-accent-soft);
+    animation: cake-progress-pulse 1s linear infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes cake-progress-pulse {
+  to {
+    opacity: 0.5;
+  }
+}

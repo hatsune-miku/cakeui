@@ -1,0 +1,27 @@
+@use '../../styles/mixins' as *;
+
+.cake-whatsthis {
+  @include focus;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cake-help-size);
+  height: var(--cake-help-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cake-help-background);
+  color: var(--cake-help-color);
+  font: inherit;
+  font-size: var(--cake-help-font-size);
+  line-height: 1;
+  font-weight: 600;
+  cursor: help;
+  transition:
+    background var(--cake-fast) var(--cake-ease),
+    color var(--cake-fast) var(--cake-ease);
+  &:hover {
+    background: var(--cake-item-hover);
+    color: var(--cake-text);
+  }
+}

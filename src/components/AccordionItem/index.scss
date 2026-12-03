@@ -1,0 +1,55 @@
+@use '../../styles/mixins' as *;
+
+.cake-accordion-item {
+  interpolate-size: allow-keywords;
+  border-bottom: 1px solid var(--cake-line);
+  &:last-child {
+    border-bottom: 0;
+  }
+  &::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--cake-fast) var(--cake-ease),
+      content-visibility var(--cake-fast) allow-discrete;
+  }
+  &[open]::details-content {
+    block-size: auto;
+  }
+  .cake-accordion-summary {
+    @include focus;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 2px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+  .cake-accordion-arrow {
+    flex: none;
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+    border-right: 1.5px solid var(--cake-muted);
+    border-bottom: 1.5px solid var(--cake-muted);
+    transform: rotate(-45deg);
+    transition: transform var(--cake-fast) var(--cake-ease);
+  }
+  &[open] {
+    .cake-accordion-arrow {
+      transform: rotate(45deg);
+    }
+  }
+  .cake-accordion-content {
+    padding: 0 2px 16px;
+    color: var(--cake-muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+}

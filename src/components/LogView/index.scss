@@ -1,0 +1,25 @@
+.cake-logview {
+  --cake-scrollbar-inset-block: var(--cake-radius-medium);
+  --cake-scrollbar-inset-inline: var(--cake-radius-medium);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cake-log-gap);
+  height: 220px;
+  min-height: 80px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--cake-log-padding);
+  border-radius: var(--cake-radius-medium);
+  background: var(--cake-log-background);
+  font-family: var(--cake-mono);
+  font-variant-ligatures: none;
+  font-size: var(--cake-log-font-size);
+  line-height: var(--cake-log-line-height);
+  &:focus-visible {
+    --cake-scrollbar-thumb: var(--cake-muted);
+  }
+}

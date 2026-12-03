@@ -1,0 +1,7 @@
+.cake-table-row {
+  &:hover {
+    .cake-table-cell {
+      background: var(--cake-hover);
+    }
+  }
+}

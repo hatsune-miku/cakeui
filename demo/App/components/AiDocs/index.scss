@@ -1,0 +1,29 @@
+.demo-ai-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 940px;
+  min-width: 0;
+  .demo-ai-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  .demo-ai-content {
+    box-sizing: border-box;
+    margin: 0;
+    padding: clamp(16px, 3vw, 30px);
+    border-radius: var(--cake-radius-large);
+    background: var(--cake-surface);
+    font: 12px/1.9 var(--cake-mono);
+    font-variant-ligatures: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+    &:focus-visible {
+      outline: 2px solid var(--cake-focus);
+      outline-offset: 3px;
+    }
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+demo-dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+*.tgz
+.cache/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example

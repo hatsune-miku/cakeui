@@ -1,0 +1,26 @@
+@use '../../styles/mixins' as *;
+
+.cake-contextmenu {
+  @include focus;
+  min-width: 0;
+  &[data-interactive='true'] {
+    transition: transform var(--cake-fast) var(--cake-ease);
+    &[data-pressed='true'] {
+      transform: translateY(1px);
+    }
+  }
+  .cake-contextmenu-popup {
+    @include popup;
+    outline: none;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    min-width: 190px;
+    &:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: cake-tip-enter var(--cake-fast) var(--cake-ease);
+    }
+  }
+}

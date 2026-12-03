@@ -1,0 +1,29 @@
+@use '../../styles/mixins' as *;
+.cake-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  &:has(:disabled) {
+    opacity: var(--cake-disabled-opacity, 0.5);
+    color: var(--cake-disabled-color, inherit);
+    cursor: not-allowed;
+  }
+  .cake-radio-input {
+    @include choice;
+    border-radius: 50%;
+    width: var(--cake-checkbox-size);
+    height: var(--cake-checkbox-size);
+    margin: 0;
+    accent-color: var(--cake-check-accent);
+    cursor: inherit;
+    &::after {
+      inset: 4px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+  .cake-radio-label {
+    font-size: inherit;
+  }
+}

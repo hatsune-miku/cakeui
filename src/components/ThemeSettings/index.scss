@@ -1,0 +1,170 @@
+@use '../../styles/mixins' as *;
+.cake-theme-settings-dialog {
+  @include theme-editor;
+  width: min(560px, calc(100vw - 24px));
+  height: min(640px, calc(100dvh - 48px));
+  .cake-dialog-body {
+    flex: 1;
+    scrollbar-gutter: stable;
+  }
+}
+.cake-theme-settings-group {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cake-theme-settings-legend {
+  padding: 0;
+  font-weight: 600;
+}
+.cake-theme-settings-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cake-theme-settings-preset {
+  min-height: 44px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border-radius: var(--cake-radius-small);
+  transition: background var(--cake-fast) var(--cake-ease);
+  .cake-radio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  &:hover {
+    background: var(--cake-hover);
+  }
+  &:has(:checked) {
+    background: var(--cake-selected);
+    color: var(--cake-selected-ink);
+    box-shadow: var(--cake-edge);
+  }
+}
+.cake-theme-settings-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: var(--cake-edge);
+}
+.cake-theme-settings-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 32px;
+  align-items: center;
+}
+.cake-theme-settings-colors {
+  flex: none;
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cake-theme-settings-picker {
+  width: 52px;
+  height: 40px;
+  flex: none;
+  padding: 5px;
+}
+.cake-theme-settings-color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 120px;
+}
+.cake-theme-settings-color-label {
+  font-size: 13px;
+}
+.cake-theme-settings-error {
+  color: var(--cake-danger);
+  background: var(--cake-danger-soft);
+  padding: 8px 10px;
+  border-radius: var(--cake-radius-small);
+  margin: 0;
+  width: 100%;
+}
+.cake-theme-settings-reset {
+  margin-right: auto;
+}
+.cake-theme-settings-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cake-muted);
+  font-size: 13px;
+}
+@media (max-width: 420px) {
+  .cake-theme-settings-dialog {
+    padding: 22px 18px;
+  }
+  .cake-theme-settings-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cake-theme-settings-reset {
+    flex-basis: 100%;
+  }
+}
+.cake-theme-settings-threshold {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.cake-theme-settings-threshold-label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.cake-theme-settings-threshold-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.cake-theme-settings-details {
+  flex: none;
+}
+.cake-theme-settings-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+  &::before {
+    content: '›';
+    transition: transform var(--cake-fast) var(--cake-ease);
+  }
+}
+.cake-theme-settings-details[open] .cake-theme-settings-summary::before {
+  transform: rotate(90deg);
+}
+.cake-theme-settings-adjustments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.cake-theme-settings-adjustment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 45%);
+  gap: 12px;
+  align-items: center;
+}
+.cake-theme-settings-component-label {
+  overflow-wrap: anywhere;
+}
+.cake-theme-settings-adjustment-hint {
+  margin: 4px 0;
+  font-size: 12px;
+}

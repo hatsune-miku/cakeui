@@ -1,0 +1,8 @@
+.cake-tabpanel {
+  outline: none;
+  &[hidden] {
+    display: none;
+  }
+  min-width: 0;
+  flex: 1;
+}
