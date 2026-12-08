@@ -1,4 +1,4 @@
-import { compositeLegacy, foregroundFor, mix, readable, textForeground, themeContrast } from './color'
+import { compositeLegacy, deepInk, foregroundFor, luminance, mix, readable, strengthen, themeContrast } from './color'
 import { resolveThemeOptions, validateThemeConfig } from './config'
 import { legacyPalettes } from './legacy'
 import { resolveThemePreset } from './presets'
@@ -7,18 +7,24 @@ import type {
   ResolvedThemeMode,
   ThemeColorPair,
   ThemeConfig,
+  ThemeContrastIssue,
   ThemePairName,
   ThemeTextRole,
 } from './types'
 
 type Pairs = GeneratedTheme['pairs']
 type Variables = GeneratedTheme['variables']
-const foregroundPairs = ['accent', 'accentHover', 'accentActive', 'accentSoft', 'accentSoftHover', 'selected'] as const
+const strongPairs = ['accent', 'accentHover', 'accentActive'] as const
 function pair(background: string, foreground: string): ThemeColorPair {
   return { background, foreground }
 }
 function accessiblePair(background: string, foreground = foregroundFor(background)): ThemeColorPair {
   return pair(readable(background, foreground), foreground)
+}
+/** One ink for a whole state family, so text never changes polarity between rest, hover and press. */
+function familyInk(ink: string, backgrounds: readonly string[]): string {
+  for (const background of backgrounds) ink = strengthen(ink, background) ?? ink
+  return ink
 }
 function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig['scheme']): Pairs {
   const dark = mode === 'dark'
@@ -57,6 +63,7 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
     button: pair(mix(input, text, 0.05), text),
     buttonHover: pair(mix(inputHover, text, 0.05), text),
     buttonActive: pair(soft, readable(seed, soft)),
+    // The neutral ink only decides polarity and the fills; the text below carries the seed's hue.
     accent: accessiblePair(fill, ink),
     accentHover: accessiblePair(hover, ink),
     accentActive: accessiblePair(active, ink),
@@ -81,6 +88,9 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
     result[name] = pair(bg, readable(dark ? mix(color, '#ffffff', 0.65) : color, bg))
     result[`${name}Hover`] = pair(hoverBg, readable(result[name].foreground, hoverBg))
   }
+  const strong = strongPairs.map((name) => result[name].background)
+  const strongInk = ink === '#ffffff' ? ink : familyInk(deepInk(fill), strong)
+  for (const name of strongPairs) result[name] = pair(result[name].background, strongInk)
   return result
 }
 function legacyPairs(variables: Variables): Pairs {
@@ -229,34 +239,71 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
       '--cake-check-accent': 'var(--cake-accent)',
     })
   }
-  // This preset's default white ink defines its base fills, independently of the user's text preference.
-  if (current.scheme === 'dousha-classic')
-    for (const name of foregroundPairs) {
-      pairs[name] = accessiblePair(pairs[name].background, '#ffffff')
+  // This preset's white ink defines its strong green fills, independently of the user's text preference.
+  // Soft and selected tints stay light, with the deep green text derived above.
+  // Hover and press deepen from that base; clamping each state separately would merge all three.
+  if (current.scheme === 'dousha-classic') {
+    const base = readable(pairs.accent.background, '#ffffff')
+    strongPairs.forEach((name, index) => {
+      pairs[name] = pair(mix(base, '#000000', [0, 0.08, 0.15][index]), '#ffffff')
       setPair(variables, name, pairs[name])
-    }
-  // Switch thumbs and selection marks are control graphics, not customizable text.
-  variables['--cake-switch-thumb'] = pairs.accent.foreground
-  const foreground = options.foreground
-  const roles: Record<ThemeTextRole, readonly ThemePairName[]> = {
-    body: ['canvas', 'surface', 'surfaceRaised', 'muted', 'disabled'],
-    button: ['button', 'buttonHover', 'buttonActive'],
-    primary: ['accent', 'accentHover', 'accentActive'],
-    selected: ['accentSoft', 'accentSoftHover', 'selected'],
-    input: ['input', 'inputHover', 'inputActive'],
-    status: ['success', 'successHover', 'warning', 'warningHover', 'danger', 'dangerHover'],
+    })
+    variables['--cake-accent-hover'] = pairs.accentHover.background
   }
-  for (const [role, names] of Object.entries(roles)) {
+  // Switch thumbs and selection marks are control graphics, not customizable text: white whenever
+  // it meets the 3:1 non-text minimum on the fill, otherwise the fill's own ink.
+  variables['--cake-switch-thumb'] =
+    themeContrast('#ffffff', pairs.accent.background) >= 3 ? '#ffffff' : pairs.accent.foreground
+  const foreground = options.foreground
+  const threshold = current.foregroundThreshold ?? 18
+  // State families share one polarity decision, made on their resting background.
+  const roles: Record<ThemeTextRole, readonly (readonly ThemePairName[])[]> = {
+    body: [['canvas'], ['surface'], ['surfaceRaised'], ['muted'], ['disabled']],
+    button: [['button', 'buttonHover', 'buttonActive']],
+    primary: [strongPairs],
+    selected: [['accentSoft', 'accentSoftHover'], ['selected']],
+    input: [['input', 'inputHover', 'inputActive']],
+    status: [
+      ['success', 'successHover'],
+      ['warning', 'warningHover'],
+      ['danger', 'dangerHover'],
+    ],
+  }
+  // Default auto keeps every palette ink and only strengthens it within its polarity. A fixed legacy
+  // fill that no ink of the designed polarity can reach is a palette exception, not a reason to flip.
+  const automatic = {} as Record<ThemePairName, string>
+  const palette = new Set<ThemePairName>()
+  for (const [role, families] of Object.entries(roles)) {
     const preference = options.textRoles?.[mode]?.[role as ThemeTextRole] ?? foreground
-    for (const name of names) {
-      const ink = textForeground(pairs[name].background, preference, current.foregroundThreshold ?? 18)
-      pairs[name] = pair(pairs[name].background, ink)
-      // Never rewrite fills, including translucent legacy values and aliases.
-      variables[`--cake-${mapping[name][1]}`] = ink
+    for (const family of families) {
+      const base = pairs[family[0]].background
+      const light =
+        preference === 'auto'
+          ? threshold === 18
+            ? undefined
+            : luminance(base) * 100 < threshold
+          : preference === 'light'
+      for (const name of family) {
+        const { background, foreground: designed } = pairs[name]
+        const strengthened = strengthen(designed, background)
+        automatic[name] = strengthened ?? designed
+        let ink = automatic[name]
+        if (light === undefined) {
+          if (!strengthened) palette.add(name)
+        } else if (luminance(designed) > luminance(background) !== light)
+          // An explicit polarity keeps palette inks that already have it, so hierarchy survives.
+          ink = light ? '#ffffff' : deepInk(base)
+        else ink = designed
+        pairs[name] = pair(background, ink)
+        // Never rewrite fills, including translucent legacy values and aliases.
+        variables[`--cake-${mapping[name][1]}`] = ink
+      }
     }
   }
   for (const [name, override] of Object.entries(options.pairs?.[mode] ?? {})) {
     pairs[name as ThemePairName] = { ...override }
+    automatic[name as ThemePairName] = override.foreground
+    palette.delete(name as ThemePairName)
     setPair(variables, name as ThemePairName, override)
   }
   if (!legacy) {
@@ -291,9 +338,10 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
       3.1
     ),
   })
-  const contrastIssues: GeneratedTheme['contrastIssues'] = []
+  const contrastIssues: ThemeContrastIssue[] = []
+  // Appearance controls always show the default automatic inks.
   for (const [name, [, foregroundName]] of Object.entries(mapping))
-    variables[`--cake-editor-${foregroundName}`] = textForeground(pairs[name as ThemePairName].background)
+    variables[`--cake-editor-${foregroundName}`] = automatic[name as ThemePairName]
   for (const [name, colors] of Object.entries(pairs)) {
     const ratio = themeContrast(colors.background, colors.foreground)
     if (ratio < 4.5)
@@ -301,7 +349,7 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
         pair: name as ThemePairName,
         ratio,
         minimum: 4.5,
-        reason: 'foreground-choice',
+        reason: palette.has(name as ThemePairName) ? 'legacy-palette' : 'foreground-choice',
       })
   }
   return { scheme: current.scheme, mode, pairs, variables, contrastIssues }

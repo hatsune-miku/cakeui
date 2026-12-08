@@ -62,6 +62,24 @@ export function readable(adjustable: string, fixed: string, minimum = 4.6): stri
   }
   return mix(adjustable, target, high)
 }
+/** Like readable, but only within the foreground's own polarity; null when that polarity cannot reach the minimum. */
+export function strengthen(foreground: string, background: string, minimum = 4.5): string | null {
+  if (themeContrast(foreground, background) >= minimum) return foreground
+  const target = luminance(foreground) > luminance(background) ? '#ffffff' : '#000000'
+  if (themeContrast(target, background) < minimum) return null
+  let low = 0,
+    high = 1
+  for (let i = 0; i < 20; i++) {
+    const mid = (low + high) / 2
+    if (themeContrast(mix(foreground, target, mid), background) >= minimum) high = mid
+    else low = mid
+  }
+  return mix(foreground, target, high)
+}
+/** Near-black carrying the fill's hue, so dark text belongs to its palette instead of one cold neutral. */
+export function deepInk(fill: string): string {
+  return mix(fill, '#000000', 0.8)
+}
 export function foregroundFor(background: string): string {
   return themeContrast(background, '#ffffff') >= themeContrast(background, '#161b22') ? '#ffffff' : '#161b22'
 }

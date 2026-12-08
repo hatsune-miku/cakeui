@@ -7,7 +7,6 @@
   {
     --cake-#{$name}: var(--cake-editor-#{$name});
   }
-  --cake-switch-thumb: var(--cake-editor-primary-ink);
 }
 
 @mixin focus {

@@ -332,7 +332,7 @@ export function ThemedApp() {
 
 指针点击的捕获阶段先调用消费方 onClickCapture；若该点击和此前的 pointerdown / mousedown 均未 preventDefault，则用 preventScroll 聚焦按钮，确保系统 WebKit 能将原生弹窗焦点恢复到入口。消费方或祖先可在 pointerdown / mousedown 阻止焦点转移，以保留输入焦点；键盘与程序化 click 不额外聚焦。指针焦点不会绘制键盘描边。
 
-默认按钮常态无边框或阴影，使用 control 背景与 5% control-text 混合后的中性底色，悬停对 control-hover 做同样处理；输入框仍保留自己的边线。按下时染上 accent-soft 并下移 1px；各 variant 均保留 1px 下移反馈。primary 使用 primary / primary-ink，粉色主题保持 AnyDrop 的玫红底，auto 文字按背景计算，悬停与按下使用 accent-hover；ghost 透明；danger 用危险色，悬停和按下保持危险色。动画使用 fast / ease 变量，默认 150ms 与 cubic-bezier(0.29, 0, 0, 1)。loading 显示小 Spinner、保留 children、设置 aria-busy 并禁用按钮。图标由应用传 children；纯图标按钮必须有可访问名称。
+默认按钮常态无边框或阴影，使用 control 背景与 5% control-text 混合后的中性底色，悬停对 control-hover 做同样处理；输入框仍保留自己的边线。按下时染上 accent-soft 并下移 1px；各 variant 均保留 1px 下移反馈。primary 使用 primary / primary-ink，粉色主题保持 AnyDrop 的玫红底与白字，悬停与按下使用 accent-hover；ghost 透明；danger 用危险色，悬停和按下保持危险色。动画使用 fast / ease 变量，默认 150ms 与 cubic-bezier(0.29, 0, 0, 1)。loading 显示小 Spinner、保留 children、设置 aria-busy 并禁用按钮。图标由应用传 children；纯图标按钮必须有可访问名称。
 
 ### Card
 
@@ -1304,7 +1304,7 @@ export function ActivityLog() {
 
 新配色与自定义颜色的 `--cake-hairline` 独立于控件 `--cake-line`：按当前卡片表面合成浅色 6% / 深色 5% 的前景色，供显式需要细线的业务布局使用；表面色对覆盖同样参与合成。Card 默认不绘制这条细线。控件边线、焦点环与文字色对保持各自语义。
 
-参考色是生成种子，不直接填满所有控件。新配色与单色推导生成不透明语义色对，覆盖页面、分层表面、输入、强调、柔和强调、选中、禁用和 hover / active；成功、警告、危险保留独立色相。auto 根据每个背景选择前景；手动 light / dark 调整语义文字和继承文字色的图标，所有背景、透明度、边线和背景模式保持不变。绿豆沙的基础配色按默认浅文字预先生成较深绿色填充，该填充在前景选择之间保持一致。手动选择可能降低对比度，不会为了补偿而修改背景。
+参考色是生成种子，不直接填满所有控件。新配色与单色推导生成不透明语义色对，覆盖页面、分层表面、输入、强调、柔和强调、选中、禁用和 hover / active；成功、警告、危险保留独立色相。每个色对的文字由配色自身设计：正文、辅助文字、状态色和柔和强调上的同色相深色字各有层次，强调填充上的深色字取种子色相的深色，而不是统一的冷黑。auto 保留这些文字；手动 light / dark 只决定明暗，配色中已是该明暗的文字原样保留，其余换成白色或背景色相的深色，因此辅助文字与正文的层次不会被抹平。所有背景、透明度、边线和背景模式保持不变。绿豆沙只在强调填充上按白字预先生成较深绿色，悬停与按下在此基础上逐级加深；柔和强调与选中保持浅色底和深绿文字。手动选择可能降低对比度，不会为了补偿而修改背景。
 
 #### 纯计算与配置 API
 
@@ -1348,11 +1348,11 @@ applyTheme 只管理自己写入的变量；update 用完整语义集合替换�
 
 旧 `theme` / `mode` 用法无需修改。migrateThemeConfig 接受裸预设字符串、JSON 字符串、无 version 的 `{ theme, mode }` 或 `{ scheme, mode, foreground, customColor }`、version=1 的同名字段及 `overrides[scheme].mode/foreground`，转为 version=2 的 options。null 表示初始默认值；未知方案、非法值、未来版本和损坏 JSON 抛错，调用者决定恢复默认或提示。只提取主题字段，不迁入顶栏、工具、登录或更新逻辑。Gallery 另按旧 themeChosen 标记迁移历史选择；通用迁移器不解释该业务标记。
 
-默认阈值 18、auto 下，生成器对内置明确背景计算文字，必要时只校正文字以达到 4.5:1；旧预设也使用此规则，因此粉色按钮不再强制白字。改变阈值或显式选择浅色 / 深色时尊重用户决定，不再自动纠正，低对比度以 foreground-choice 列在 contrastIssues 中。校验针对明确色对，半透明叠层、图片、消费方 CSS 与整页无障碍仍需浏览器验证。焦点环独立计算。普通文字阈值见 [WCAG 对比度说明](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)。
+默认阈值 18、auto 下，生成器保留配色文字，不足 4.5:1 时只在原有明暗方向内加深或提亮。静止、悬停与按下等同一组状态共用一次明暗决定，文字不会在悬停时由深变浅。旧预设固定的强调填充若无法在原有明暗下达到 4.5:1，保持原样并以 legacy-palette 列在 contrastIssues 中，目前仅粉色主按钮的白字 / #d15776（3.94:1）。改变阈值时按每组静止背景决定明暗；改变阈值或显式选择浅色 / 深色时尊重用户决定，不再自动纠正，低对比度以 foreground-choice 列出。开关滑块与勾选标记属于图形，在强调填充上满足 3:1 时使用白色，否则使用填充自身的文字色，不随文字设置变化。校验针对明确色对，半透明叠层、图片、消费方 CSS 与整页无障碍仍需浏览器验证。焦点环独立计算。普通文字阈值见 [WCAG 对比度说明](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)。
 
 所有主题下 CheckBox / RadioButton 仍是原生 input，使用 CSS 绘制底色与配对的勾选标记，避免浏览器自行选择相反的图标色或在深色模式下显示浅色方块。forced-colors 恢复系统控件绘制。SlideDeck 的新主题反色页内面板使用不透明交互色对，避免叠加固定透明度后降低文字对比度。
 
-粉色主题以 AnyDrop 为最终样式基准：强调色 #d15776、悬停 #be476a、浅色背景 #f4f1ee、深色背景 #16151a。卡片是半透明表面，弹层使用独立的不透明 `--cake-popup`；不要把卡片直接当浮层底色。发生参考项目间的样式冲突时优先修正 CakeUI，使其与 AnyDrop 一致。蓝 / 金仍保留各自配色；默认 theme 仍为 blue。粉色强调填充保持原色，auto 文字逐状态计算；手动浅色文字仍可能形成低对比度。
+粉色主题以 AnyDrop 为最终样式基准：强调色 #d15776、悬停 #be476a、浅色背景 #f4f1ee、深色背景 #16151a。卡片是半透明表面，弹层使用独立的不透明 `--cake-popup`；不要把卡片直接当浮层底色。发生参考项目间的样式冲突时优先修正 CakeUI，使其与 AnyDrop 一致。蓝 / 金仍保留各自配色；默认 theme 仍为 blue。粉色强调填充保持原色，主按钮各状态使用 AnyDrop 的白字；静止状态低于 4.5:1，是记录在案的例外。
 
 | 变量组                                                                       | 用途                                                       |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------- |

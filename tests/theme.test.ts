@@ -15,6 +15,11 @@ import {
   updateThemeConfig,
   validateThemeConfig,
 } from '../src/theme'
+import { luminance } from '../src/theme/color'
+
+function polarity(pair: { background: string; foreground: string }) {
+  return luminance(pair.foreground) > luminance(pair.background) ? 'light' : 'dark'
+}
 
 describe('theme colors and semantics', () => {
   it('normalizes opaque HEX and RGB without clamping invalid input', () => {
@@ -45,7 +50,16 @@ describe('theme colors and semantics', () => {
     expect(pink.variables['--cake-primary']).toBe('var(--cake-accent)')
     expect(pink.variables['--cake-accent']).toBe('#d15776')
     expect(pink.variables['--cake-surface']).toBe('rgba(255, 255, 255, 0.66)')
-    expect(pink.contrastIssues).toEqual([])
+    // The AnyDrop rose keeps white text in every state; only its resting fill misses 4.5:1.
+    for (const name of ['accent', 'accentHover', 'accentActive'] as const)
+      expect(pink.pairs[name].foreground).toBe('#ffffff')
+    expect(pink.contrastIssues.map(({ pair, reason }) => [pair, reason])).toEqual([['accent', 'legacy-palette']])
+    expect(pink.contrastIssues[0].ratio).toBeCloseTo(3.94, 2)
+    // Palette inks survive auto: warm text, quieter muted text and hued status text.
+    expect(pink.variables['--cake-text']).toBe('#2a2521')
+    expect(pink.variables['--cake-muted']).toBe('#746b66')
+    expect(pink.variables['--cake-success']).toBe('#46654e')
+    expect(pink.variables['--cake-warning']).toBe('#80602d')
     const blue = generateTheme(createThemeConfig({ scheme: 'blue', mode: 'light' }))
     expect(blue.variables['--cake-accent-soft']).toBe('#d6e7f7')
   })
@@ -112,9 +126,22 @@ describe('theme colors and semantics', () => {
               'accentSoftHover',
               'selected',
             ] as const) {
-              expect(result.pairs[name].foreground).toBe(foreground === 'dark' ? '#161b22' : '#ffffff')
+              expect(polarity(result.pairs[name]), `${preset.id}/${mode}/${foreground}/${name}`).toBe(foreground)
             }
+            // An explicit polarity keeps palette inks that already have it, so text hierarchy survives.
+            if (foreground === (mode === 'light' ? 'dark' : 'light'))
+              expect(result.pairs.muted.foreground).not.toBe(result.pairs.canvas.foreground)
           }
+          // Text keeps one polarity across rest, hover and press.
+          for (const family of [
+            ['accent', 'accentHover', 'accentActive'],
+            ['accentSoft', 'accentSoftHover'],
+            ['button', 'buttonHover', 'buttonActive'],
+            ['success', 'successHover'],
+            ['warning', 'warningHover'],
+            ['danger', 'dangerHover'],
+          ] as const)
+            expect(new Set(family.map((name) => polarity(result.pairs[name]))).size, family.join()).toBe(1)
           const original = generateTheme(createThemeConfig({ scheme: preset.id, mode }))
           expect(result.pairs.canvas.background).toBe(original.pairs.canvas.background)
           for (const name of Object.keys(result.pairs) as (keyof typeof result.pairs)[])
@@ -203,6 +230,29 @@ describe('theme colors and semantics', () => {
             new Set(['success', 'warning', 'danger'].map((name) => result.variables[`--cake-${name}-soft`])).size
           ).toBe(3)
         }
+  })
+
+  it('keeps hued inks on bean paste tints and white marks on strong fills', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const classic = generateTheme(createThemeConfig({ scheme: 'dousha-classic', mode }))
+      // Only the strong green fill takes white text; tints stay light with deep green text.
+      expect(classic.pairs.accent.foreground).toBe('#ffffff')
+      expect(classic.pairs.accentHover.background).not.toBe(classic.pairs.accent.background)
+      expect(classic.pairs.accentActive.background).not.toBe(classic.pairs.accentHover.background)
+      for (const name of ['accentSoft', 'selected'] as const) {
+        expect(polarity(classic.pairs[name]), `${mode}/${name}`).toBe(mode === 'light' ? 'dark' : 'light')
+        expect(classic.pairs[name].foreground).not.toMatch(/^#(?:ffffff|161b22)$/)
+      }
+      const dousha = generateTheme(createThemeConfig({ scheme: 'dousha', mode }))
+      expect(dousha.variables['--cake-switch-thumb']).toBe('#ffffff')
+      expect(dousha.variables['--cake-accent-ink']).toBe(dousha.pairs.accentSoft.foreground)
+    }
+    const light = generateTheme(createThemeConfig({ scheme: 'dousha', mode: 'light' }))
+    // Dark text on the rose fill is a deep shade of the seed, not a cold neutral.
+    const [red, , blue] = [1, 3, 5].map((offset) =>
+      parseInt(light.pairs.accent.foreground.slice(offset, offset + 2), 16)
+    )
+    expect(red).toBeGreaterThan(blue)
   })
 
   it('keeps computed card edges quieter than control outlines in light and dark themes', () => {
@@ -356,11 +406,11 @@ describe('foreground preferences', () => {
     const theme = generateTheme(config)
     expect(theme.pairs.canvas.foreground).toBe('#ffffff')
     expect(theme.pairs.button.foreground).not.toBe('#ffffff')
-    expect(theme.pairs.accent.foreground).toBe('#161b22')
+    expect(polarity(theme.pairs.accent)).toBe('dark')
     config = updateThemeConfig(config, { scheme: 'grape' })
     expect(resolveThemeOptions(config).textRoles).toBeUndefined()
     config = updateThemeConfig(config, { scheme: 'dousha', mode: 'dark' })
-    expect(generateTheme(config).pairs.button.foreground).toBe('#ffffff')
+    expect(polarity(generateTheme(config).pairs.button)).toBe('light')
     expect(
       resolveThemeOptions(migrateThemeConfig(serializeThemeConfig(config))).components?.light?.['key:save'].label
     ).toBe('Save')
@@ -371,7 +421,7 @@ describe('foreground preferences', () => {
     const base = createThemeConfig({ scheme: 'custom', customColor: '#888888', mode: 'light' })
     const low = generateTheme(updateThemeConfig(base, { foregroundThreshold: 0 }))
     const high = generateTheme(updateThemeConfig(base, { foregroundThreshold: 100 }))
-    expect(low.pairs.accent.foreground).toBe('#161b22')
+    expect(polarity(low.pairs.accent)).toBe('dark')
     expect(high.pairs.accent.foreground).toBe('#ffffff')
     for (const name of Object.keys(low.pairs) as (keyof typeof low.pairs)[])
       expect(high.pairs[name].background).toBe(low.pairs[name].background)

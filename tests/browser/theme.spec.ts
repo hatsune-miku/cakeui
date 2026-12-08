@@ -29,7 +29,8 @@ test('preset and custom state colors match their foregrounds in the actual brows
         await page.getByLabel('Mode', { exact: true }).selectOption(mode)
         await page.getByLabel('Foreground', { exact: true }).selectOption(foreground)
         const legacy = ['blue', 'pink', 'gold'].includes(variant)
-        async function check(name: string, locator = primary) {
+        // Choice marks are graphics: WCAG 1.4.11 asks 3:1 of them, text asks 4.5:1.
+        async function check(name: string, locator = primary, minimum = 4.5) {
           const colors = await locator.evaluate((element) => {
             const css = getComputedStyle(element)
             return [css.color, css.backgroundColor]
@@ -40,7 +41,7 @@ test('preset and custom state colors match their foregrounds in the actual brows
             expect(
               themeContrast(colors[0], colors[1]),
               `${variant}/${mode}/${foreground}/${name}: ${colors.join(' on ')}`
-            ).toBeGreaterThanOrEqual(4.5)
+            ).toBeGreaterThanOrEqual(minimum)
         }
         // Disable animation through the user's reduced-motion preference, not a test-only CSS override.
         await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -60,7 +61,7 @@ test('preset and custom state colors match their foregrounds in the actual brows
           page.getByRole('radio', { name: 'Radio', exact: true }),
         ]) {
           await expect(choice).toHaveCSS('appearance', 'none')
-          await check('choice mark', choice)
+          await check('choice mark', choice, 3)
         }
       }
     }

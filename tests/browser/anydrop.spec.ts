@@ -14,16 +14,17 @@ test('AnyDrop compact composition preserves source colors, geometry and native i
   await expect(page.getByTestId('dark')).toHaveCSS('background-color', 'rgb(22, 21, 26)')
   const send = page.getByRole('button', { name: '发送文件' })
   await expect(send).toHaveCSS('background-color', 'rgb(209, 87, 118)')
-  const sendColors = await send.evaluate((element) => [
-    getComputedStyle(element).color,
-    getComputedStyle(element).backgroundColor,
-  ])
-  expect(themeContrast(sendColors[0], sendColors[1])).toBeGreaterThanOrEqual(4.5)
+  // AnyDrop paints white on its fixed rose: 3.94:1 at rest is the documented palette exception.
+  await expect(send).toHaveCSS('color', 'rgb(255, 255, 255)')
+  expect(themeContrast('#ffffff', '#d15776')).toBeCloseTo(3.94, 2)
   await expect(send).toHaveCSS('border-radius', '8px')
   await expect(send).toHaveCSS('font-weight', '400')
   expect((await send.boundingBox())!.height).toBe(32)
   await send.hover()
   await expect(send).toHaveCSS('background-color', 'rgb(190, 71, 106)')
+  // The text keeps its polarity on hover, where white reaches 4.5:1.
+  await expect(send).toHaveCSS('color', 'rgb(255, 255, 255)')
+  expect(themeContrast('#ffffff', '#be476a')).toBeGreaterThanOrEqual(4.5)
   await page.mouse.down()
   await expect(send).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)')
   await page.mouse.up()

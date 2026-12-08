@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test'
 
+import { themeContrast } from '../../src/theme'
+
+function isLight(color: string) {
+  return themeContrast(color, '#000000') > themeContrast(color, '#ffffff')
+}
+
 async function openTextMenu(page: import('@playwright/test').Page, target: import('@playwright/test').Locator) {
   await target.scrollIntoViewIfNeeded()
   const rect = (await target.boundingBox())!
@@ -40,7 +46,8 @@ test('global threshold and role rules preserve backgrounds and survive Apply/rel
   await expect(button).not.toHaveCSS('color', 'rgb(255, 255, 255)')
   await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)')
   await page.getByLabel('Mode', { exact: true }).selectOption('dark')
-  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
+  // Auto keeps the dark palette's own light text instead of pure white.
+  await expect.poll(() => button.evaluate((element) => getComputedStyle(element).color).then(isLight)).toBe(true)
 })
 
 test('single components use semantic regions, survive reordering and reload, and reset independently', async ({
