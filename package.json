@@ -1,6 +1,6 @@
 {
   "name": "@a1knla/cakeui",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "React UI components with TypeScript, SCSS, and configurable themes.",
   "type": "module",
   "author": "hatsune-miku",
