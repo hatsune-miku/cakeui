@@ -1512,11 +1512,11 @@ Gallery 构建会检查文档一致性，再将 public 中两个文件复制到 
 ## 附录 A. 当前构建身份与公开导出
 
 - 包名：@a1knla/cakeui
-- 版本：0.6.2
+- 版本：0.6.3
 - 署名：hatsune-miku
 - React peer：>=19.0.0；React DOM peer：>=19.0.0
 - 公开组件：69 个；下列分组分别与两个公开入口一致。
-- 文档 / package.json / src 内容指纹（SHA-256）：409598c6435f3569e4bd100bff7615b7efcf472a13baa82e8b68ccdadaf0773d
+- 文档 / package.json / src 内容指纹（SHA-256）：699ea8d5618d4a62052d4d2cf8119b6b28b0d19114aec73b4aff4b89376b2b1a
 - 本文为生成结果，请修改 docs/ai.md 或相应源码后运行 npm run docs:build。
 
 - src/index.ts（49 个）：Accordion, AccordionItem, Alert, Avatar, Badge, Breadcrumb, BreadcrumbItem, Button, CakeProvider, Card, CheckBox, ComboBox, ContextMenu, Dialog, Dot, Field, GroupBox, HoverTips, ListItem, ListView, LogEntry, LogView, MenuItem, MenuSeparator, NumberBox, Pagination, ProgressBar, RadioButton, Separator, Skeleton, Slider, Spinner, Switch, Tab, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TabList, TabPanel, Tabs, Tag, TextArea, TextBox, ThemeSettings, Toast, WhatsThis
