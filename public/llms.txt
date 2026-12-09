@@ -23,4 +23,4 @@ CDN：普通 HTML 使用 <link rel="stylesheet" href="https://vanillacake.cn/cak
 - No Drawer or SidePanel. Global text selection defaults to none; input and log areas explicitly allow selection.
 - Presentation CSS is independent and scoped. SlideDeck takes Slide children (including arrays/fragments), not a slides data schema. Keyboard navigation is scoped to the focused deck; printing exposes all slides.
 
-完整文档内容指纹（SHA-256）：699ea8d5618d4a62052d4d2cf8119b6b28b0d19114aec73b4aff4b89376b2b1a
+完整文档内容指纹（SHA-256）：2375daea62ceb1f9da5ef4eed2f5e869e528b24070306779fbdb8cd519bb0de1

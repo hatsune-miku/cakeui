@@ -26,28 +26,43 @@ function familyInk(ink: string, backgrounds: readonly string[]): string {
   for (const background of backgrounds) ink = strengthen(ink, background) ?? ink
   return ink
 }
+/** Light and dark values of one recipe entry. */
+type ModePair = readonly [light: string, dark: string]
+interface Recipe {
+  canvas: ModePair
+  text: ModePair
+  /** Strong fill deep enough for white text, so the primary button never pairs a mid tone with black. */
+  fill: ModePair
+}
+// The bean paste presets get hand-tuned neutrals: tinted text instead of one cool charcoal, and a green
+// preset no longer sits on the red bean canvas. Grape and custom keep the generic derivation.
+const recipes: Partial<Record<ThemeConfig['scheme'], Recipe>> = {
+  dousha: { canvas: ['#fff5f2', '#272123'], text: ['#2e2528', '#f6eff0'], fill: ['#9a6470', '#74525a'] },
+  'dousha-classic': { canvas: ['#f4f6ee', '#202520'], text: ['#232a22', '#eef2ea'], fill: ['#5f7356', '#52654a'] },
+}
 function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig['scheme']): Pairs {
   const dark = mode === 'dark'
+  const index = dark ? 1 : 0
+  const recipe = recipes[scheme]
   const neutral = dark ? '#101217' : '#ffffff'
-  const canvas =
-    scheme === 'dousha' || scheme === 'dousha-classic'
+  const canvas = recipe
+    ? recipe.canvas[index]
+    : scheme === 'grape'
       ? dark
-        ? '#272123'
-        : '#fff5f2'
-      : scheme === 'grape'
-        ? dark
-          ? '#231f22'
-          : '#faf7f9'
-        : mix(seed, neutral, dark ? 0.91 : 0.96)
-  const text = dark ? '#f4f3f7' : '#25232a'
+        ? '#231f22'
+        : '#faf7f9'
+      : mix(seed, neutral, dark ? 0.91 : 0.96)
+  const text = recipe ? recipe.text[index] : dark ? '#f4f3f7' : '#25232a'
   const surface = mix(canvas, '#ffffff', dark ? 0.045 : 0.55)
   const raised = mix(canvas, '#ffffff', dark ? 0.085 : 0.85)
   const input = mix(canvas, '#ffffff', dark ? 0.07 : 0.8)
   const inputHover = mix(input, dark ? '#ffffff' : seed, dark ? 0.035 : 0.04)
-  const fill = dark ? mix(seed, '#101217', 0.35) : seed
+  const fill = recipe ? recipe.fill[index] : dark ? mix(seed, '#101217', 0.35) : seed
   const ink = foregroundFor(fill)
-  const hover = mix(fill, ink === '#ffffff' ? '#ffffff' : '#000000', 0.08)
-  const active = mix(fill, ink === '#ffffff' ? '#ffffff' : '#000000', 0.15)
+  // White text on a light page reads as pressed when the fill deepens; lightening would erode its contrast.
+  const toward = ink === '#ffffff' && !(recipe && !dark) ? '#ffffff' : '#000000'
+  const hover = mix(fill, toward, 0.08)
+  const active = mix(fill, toward, 0.15)
   const soft = mix(seed, canvas, dark ? 0.77 : 0.83)
   const softHover = mix(seed, canvas, dark ? 0.67 : 0.73)
   let muted = mix(text, canvas, 0.35)
@@ -83,8 +98,10 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
     ['warning', '#936600'],
     ['danger', '#b23948'],
   ] as const) {
-    const bg = mix(color, canvas, dark ? 0.77 : 0.87)
-    const hoverBg = mix(color, canvas, dark ? 0.67 : 0.78)
+    // A tinted light canvas turns opposite status hues grey (green on red bean), so recipes tint over white.
+    const base = recipe && !dark ? '#ffffff' : canvas
+    const bg = mix(color, base, dark ? 0.77 : 0.87)
+    const hoverBg = mix(color, base, dark ? 0.67 : 0.78)
     result[name] = pair(bg, readable(dark ? mix(color, '#ffffff', 0.65) : color, bg))
     result[`${name}Hover`] = pair(hoverBg, readable(result[name].foreground, hoverBg))
   }
@@ -121,7 +138,7 @@ function legacyPairs(variables: Variables): Pairs {
     buttonActive: pair(color('accent-soft'), accentInk),
     accent: pair(color('primary'), primaryInk),
     accentHover: pair(color('accent-hover'), primaryInk),
-    accentActive: pair(color('accent-hover'), primaryInk),
+    accentActive: pair(color(variables['--cake-primary-active'] ? 'primary-active' : 'accent-hover'), primaryInk),
     accentSoft: pair(color('accent-soft'), accentInk),
     accentSoftHover: pair(color('accent-soft'), accentInk),
     selected: pair(surface, readable(color('accent'), surface)),
@@ -196,7 +213,8 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
     '--cake-hover': pairs.inputHover.background,
     '--cake-hover-subtle': pairs.inputHover.background,
     '--cake-accent-subtle': pairs.accentSoft.background,
-    '--cake-line': mix(pairs.canvas.foreground, pairs.surface.background, 0.72),
+    // Recipe presets use a quieter outline, closer to the translucent legacy lines than to a drawn border.
+    '--cake-line': mix(pairs.canvas.foreground, pairs.surface.background, recipes[current.scheme] ? 0.86 : 0.72),
     '--cake-backdrop': dark ? '#00000080' : '#30394238',
     '--cake-shadow': dark ? '0 0 0 1px #ffffff14, 0 28px 80px #0005' : '0 0 0 1px #2b384514, 0 28px 80px #2b38451f',
     '--cake-shadow-strong': 'var(--cake-shadow)',
@@ -221,7 +239,7 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
       '--cake-control-active-text': 'var(--cake-text)',
       '--cake-control-active': 'var(--cake-control)',
       '--cake-primary-hover': 'var(--cake-accent-hover)',
-      '--cake-primary-active': 'var(--cake-accent-hover)',
+      '--cake-primary-active': old['--cake-primary-active'] ?? 'var(--cake-accent-hover)',
       '--cake-primary-hover-ink': 'var(--cake-primary-ink)',
       '--cake-primary-active-ink': 'var(--cake-primary-ink)',
       '--cake-accent-soft-hover': 'var(--cake-accent-soft)',
@@ -238,17 +256,6 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
         old['--cake-primary'] === 'var(--cake-accent)' ? 'var(--cake-primary-ink)' : 'var(--cake-surface)',
       '--cake-check-accent': 'var(--cake-accent)',
     })
-  }
-  // This preset's white ink defines its strong green fills, independently of the user's text preference.
-  // Soft and selected tints stay light, with the deep green text derived above.
-  // Hover and press deepen from that base; clamping each state separately would merge all three.
-  if (current.scheme === 'dousha-classic') {
-    const base = readable(pairs.accent.background, '#ffffff')
-    strongPairs.forEach((name, index) => {
-      pairs[name] = pair(mix(base, '#000000', [0, 0.08, 0.15][index]), '#ffffff')
-      setPair(variables, name, pairs[name])
-    })
-    variables['--cake-accent-hover'] = pairs.accentHover.background
   }
   // Switch thumbs and selection marks are control graphics, not customizable text: white whenever
   // it meets the 3:1 non-text minimum on the fill, otherwise the fill's own ink.

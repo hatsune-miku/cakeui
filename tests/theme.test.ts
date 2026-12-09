@@ -47,14 +47,16 @@ describe('theme colors and semantics', () => {
 
   it('keeps legacy backgrounds and chooses readable foregrounds automatically', () => {
     const pink = generateTheme(createThemeConfig({ scheme: 'pink', mode: 'light' }))
-    expect(pink.variables['--cake-primary']).toBe('var(--cake-accent)')
+    // The AnyDrop rose stays the accent; only the filled primary deepens so its white text reaches 4.5:1.
     expect(pink.variables['--cake-accent']).toBe('#d15776')
+    expect(pink.variables['--cake-primary']).toBe('#c14569')
     expect(pink.variables['--cake-surface']).toBe('rgba(255, 255, 255, 0.66)')
-    // The AnyDrop rose keeps white text in every state; only its resting fill misses 4.5:1.
-    for (const name of ['accent', 'accentHover', 'accentActive'] as const)
-      expect(pink.pairs[name].foreground).toBe('#ffffff')
-    expect(pink.contrastIssues.map(({ pair, reason }) => [pair, reason])).toEqual([['accent', 'legacy-palette']])
-    expect(pink.contrastIssues[0].ratio).toBeCloseTo(3.94, 2)
+    const strong = ['accent', 'accentHover', 'accentActive'] as const
+    for (const name of strong) expect(pink.pairs[name].foreground).toBe('#ffffff')
+    // Rest, hover and press are three distinct fills.
+    expect(new Set(strong.map((name) => pink.pairs[name].background)).size).toBe(3)
+    // Soft rose tints carry rose text instead of the page charcoal.
+    expect(pink.variables['--cake-accent-ink']).toBe('#9a3653')
     // Palette inks survive auto: warm text, quieter muted text and hued status text.
     expect(pink.variables['--cake-text']).toBe('#2a2521')
     expect(pink.variables['--cake-muted']).toBe('#746b66')
@@ -64,14 +66,11 @@ describe('theme colors and semantics', () => {
     expect(blue.variables['--cake-accent-soft']).toBe('#d6e7f7')
   })
 
-  it('limits legacy contrast exceptions to the fixed accent fill and disabled text', () => {
-    for (const scheme of ['blue', 'pink', 'gold'] as const)
+  it('meets 4.5:1 on every pair of every preset by default', () => {
+    for (const preset of themePresets)
       for (const mode of ['light', 'dark'] as const) {
-        const { contrastIssues } = generateTheme(createThemeConfig({ scheme, mode }))
-        expect(
-          contrastIssues.map((issue) => issue.pair).filter((pair) => pair !== 'accent' && pair !== 'disabled'),
-          `${scheme}/${mode}`
-        ).toEqual([])
+        const { contrastIssues } = generateTheme(createThemeConfig({ scheme: preset.id, mode }))
+        expect(contrastIssues, `${preset.id}/${mode}`).toEqual([])
       }
   })
 
@@ -148,8 +147,11 @@ describe('theme colors and semantics', () => {
             expect(result.pairs[name].background, `${preset.id}/${mode}/${foreground}/${name}`).toBe(
               original.pairs[name].background
             )
-          if (preset.id === 'dousha-classic' || preset.id === 'dousha')
+          if (preset.id === 'dousha')
             expect(result.pairs.canvas.background).toBe(mode === 'light' ? '#fff5f2' : '#272123')
+          // The green preset has its own celadon canvas instead of the red bean one.
+          if (preset.id === 'dousha-classic')
+            expect(result.pairs.canvas.background).toBe(mode === 'light' ? '#f4f6ee' : '#202520')
         }
   })
 
@@ -246,13 +248,28 @@ describe('theme colors and semantics', () => {
       const dousha = generateTheme(createThemeConfig({ scheme: 'dousha', mode }))
       expect(dousha.variables['--cake-switch-thumb']).toBe('#ffffff')
       expect(dousha.variables['--cake-accent-ink']).toBe(dousha.pairs.accentSoft.foreground)
+      // A deep bean paste fill carries white text instead of near-black on a mid tone.
+      expect(dousha.pairs.accent.foreground).toBe('#ffffff')
+      for (const result of [classic, dousha]) {
+        const [rest, hover, active] = (['accent', 'accentHover', 'accentActive'] as const).map((name) =>
+          luminance(result.pairs[name].background)
+        )
+        // Under white text, hover and press deepen on a light page and lift on a dark one.
+        if (mode === 'light') expect(rest > hover && hover > active).toBe(true)
+        else expect(rest < hover && hover < active).toBe(true)
+      }
     }
-    const light = generateTheme(createThemeConfig({ scheme: 'dousha', mode: 'light' }))
-    // Dark text on the rose fill is a deep shade of the seed, not a cold neutral.
-    const [red, , blue] = [1, 3, 5].map((offset) =>
-      parseInt(light.pairs.accent.foreground.slice(offset, offset + 2), 16)
+    // Status tints stay in their own hue on the red bean canvas instead of turning grey.
+    const [red, green] = [1, 3].map((offset) =>
+      parseInt(
+        generateTheme(createThemeConfig({ scheme: 'dousha', mode: 'light' })).pairs.success.background.slice(
+          offset,
+          offset + 2
+        ),
+        16
+      )
     )
-    expect(red).toBeGreaterThan(blue)
+    expect(green).toBeGreaterThan(red)
   })
 
   it('keeps computed card edges quieter than control outlines in light and dark themes', () => {

@@ -3,27 +3,6 @@ import { type Locator, expect, test } from '@playwright/test'
 
 import { themeContrast } from '../../src/theme'
 
-// White on the fixed AnyDrop rose is 3.94:1, so the light and dark pink primary previews are the only
-// known violations. New nodes, other rules, or a fixed contrast all fail this check.
-function withoutPinkPrimary(violations: { id: string; nodes: { target: unknown[] }[] }[]) {
-  const known = (target: unknown[]) =>
-    /^\.demo-token-theme\[data-theme="pink"\]\[data-mode="(?:light|dark)"\] > \.cake-button\[data-variant="primary"\]/.test(
-      String(target[0])
-    )
-  const contrast = violations.find((violation) => violation.id === 'color-contrast')
-  expect(contrast?.nodes.map((node) => String(node.target[0]).match(/data-mode="(\w+)"/)?.[1]).sort()).toEqual([
-    'dark',
-    'light',
-  ])
-  return violations
-    .map((violation) =>
-      violation === contrast
-        ? { ...violation, nodes: violation.nodes.filter((node) => !known(node.target)) }
-        : violation
-    )
-    .filter((violation) => violation.nodes.length > 0)
-}
-
 test('themes, search, code samples and task composition work', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -317,7 +296,7 @@ for (const mode of ['light', 'dark'] as const) {
       body: JSON.stringify(tokens.violations, null, 2),
       contentType: 'application/json',
     })
-    expect(withoutPinkPrimary(tokens.violations)).toEqual([])
+    expect(tokens.violations).toEqual([])
   })
 }
 
