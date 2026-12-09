@@ -70,7 +70,13 @@ export function Toast({
       {open && (
         <>
           <span className="cake-toast-content">{children}</span>
-          <Button variant="ghost" size="small" aria-label={closeLabel} onClick={() => onOpenChange(false)}>
+          <Button
+            className="cake-toast-dismiss"
+            variant="ghost"
+            size="small"
+            aria-label={closeLabel}
+            onClick={() => onOpenChange(false)}
+          >
             <CloseGlyph />
           </Button>
         </>

@@ -1,6 +1,8 @@
 import type { ThemeSettingsLabels } from '../src'
 
 export const themeLabels: ThemeSettingsLabels = {
+  buttonBorder: '普通按钮细边框',
+  allowTextSelection: '允许文本选中',
   open: '主题设置',
   title: '主题设置',
   scheme: '配色',

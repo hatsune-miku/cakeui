@@ -5,7 +5,7 @@
   --cake-control-disabled-ink: var(--cake-button-text);
   background: var(--cake-button);
   color: var(--cake-button-text);
-  box-shadow: none;
+  box-shadow: var(--cake-button-edge, none);
   display: inline-flex;
   align-items: center;
   justify-content: center;

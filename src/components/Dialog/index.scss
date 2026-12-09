@@ -12,6 +12,7 @@
   overflow: hidden;
   overscroll-behavior: contain;
   outline: none;
+  flex-direction: column;
   // Closing keeps the dialog in the top layer for the exit transition where the browser supports it.
   opacity: 0;
   transition:
@@ -20,7 +21,6 @@
     display var(--cake-fast) allow-discrete;
   &[open] {
     display: flex;
-    flex-direction: column;
     opacity: 1;
     transition-duration: var(--cake-normal);
     @starting-style {

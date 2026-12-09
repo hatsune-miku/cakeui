@@ -137,11 +137,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import * as ui from '@a1knla/cakeui'
 import { createThemeConfig, generateTheme } from '@a1knla/cakeui/theme'
 import assert from 'node:assert/strict'
-assert.equal(Object.keys(ui).length, 49)
+assert.equal(Object.keys(ui).length, 51)
+assert.match(renderToStaticMarkup(createElement(ui.Form, { noWrap: true }, createElement(ui.FormSection, { title: 'Settings' }))), /<form.*data-no-wrap="true".*<section.*Settings/)
 assert.equal(generateTheme(createThemeConfig({ scheme: 'custom', customColor: '#fff' })).contrastIssues.length, 0)
 assert.match(renderToStaticMarkup(createElement(ui.CakeProvider, { accentColor: '#70569b' }, createElement(ui.ThemeSettings))), /--cake-config-dark-primary/)
 assert.match(renderToStaticMarkup(createElement(ui.Button, { variant: 'primary' }, 'Save')), /cake-button/)
-console.log('All 49 packed exports and the theme entry load; server rendering works.')
+console.log('All 51 packed exports and the theme entry load; server rendering works.')
 `
 )
 execFileSync(process.execPath, [resolve(consumer, 'ssr.mjs')], { cwd: consumer, stdio: 'inherit' })

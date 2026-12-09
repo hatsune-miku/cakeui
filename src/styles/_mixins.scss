@@ -55,6 +55,9 @@
   padding: var(--cake-input-padding);
   user-select: text;
   -webkit-user-select: text;
+  @media (any-pointer: coarse) {
+    font-size: max(1em, 16px);
+  }
   &:hover:not(:disabled) {
     background: var(--cake-input-hover);
     color: var(--cake-control-hover-text);
@@ -81,6 +84,17 @@
       box-shadow: none;
     }
   }
+}
+
+@mixin picker-arrow {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  border-right: 1.5px solid var(--cake-muted);
+  border-bottom: 1.5px solid var(--cake-muted);
+  transition: transform var(--cake-fast) var(--cake-ease);
+  pointer-events: none;
 }
 
 @mixin choice {

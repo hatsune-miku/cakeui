@@ -24,6 +24,9 @@
 }
 
 .cake-slide-deck {
+  @media (any-pointer: coarse) {
+    touch-action: pan-x pan-y;
+  }
   --cake-presentation-radius: 28px;
   --cake-presentation-paper: #fdfefe;
   --cake-presentation-ink: #29313a;

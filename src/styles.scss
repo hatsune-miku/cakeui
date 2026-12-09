@@ -14,6 +14,8 @@
 @use './components/Dialog/index' as Dialog;
 @use './components/Dot/index' as Dot;
 @use './components/Field/index' as Field;
+@use './components/Form/index' as Form;
+@use './components/FormSection/index' as FormSection;
 @use './components/GroupBox/index' as GroupBox;
 @use './components/HoverTips/index' as HoverTips;
 @use './components/ListItem/index' as ListItem;
@@ -49,3 +51,19 @@
 @use './components/WhatsThis/index' as WhatsThis;
 @use './styles/scrollbars';
 @use './components/ThemePersonalization/index' as ThemePersonalization;
+
+:where(.cake-theme, .cake-theme *) {
+  outline: none;
+  outline-offset: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+:where([contenteditable=''], [contenteditable='true'], [contenteditable='plaintext-only']) {
+  -webkit-user-select: text;
+  user-select: text;
+  @media (any-pointer: coarse) {
+    font-size: max(1em, 16px);
+  }
+}
+:where(:root, .cake-theme, .cake-theme *) {
+  @include scrollbars.auto-hide;
+}

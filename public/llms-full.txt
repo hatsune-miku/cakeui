@@ -116,7 +116,7 @@ ESM 构建提供 TypeScript 声明，JS 支持 tree-shaking，React / React DOM 
 
 JS 为单个普通脚本，不需要 type=module、import map、另引 React、npm 安装或本地打包。CSS 需单独加载；JS 不自动注入样式。稳定版发布后更新默认地址；`releases/<版本>/cakeui.min.js` 与同目录 CSS 固定版本且不覆盖，预发布版可通过 `next/` 或固定版本路径访问。只使用实际已发布且存在的版本目录，当前预览没有对应的 npm 正式版本目录。
 
-全局对象为 `window.CakeUI`（经典脚本内也可直接用 CakeUI）：基础 49 个组件位于 CakeUI.Button 等顶层；幻灯片 20 个组件位于 CakeUI.presentation；主题计算与配置函数位于 CakeUI.theme；React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX；希望写 JSX 时预先编译，不要求运行时 Babel。
+全局对象为 `window.CakeUI`（经典脚本内也可直接用 CakeUI）：基础 51 个组件位于 CakeUI.Button 等顶层；幻灯片 20 个组件位于 CakeUI.presentation；主题计算与配置函数位于 CakeUI.theme；React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX；希望写 JSX 时预先编译，不要求运行时 Babel。
 
 #### CDN：基础组件
 
@@ -247,7 +247,7 @@ Toolkit 另提供 `cake-presentation edit`（默认本机 4174），通过可选
 
 ### 样式作用域与全局影响
 
-不包含全局 reset，不修改页面的 margin 或原生 h1 / button / table 的常规样式。导入基础 `style.css` 后，会在 `:root` 提供默认主题变量并设置 `user-select: none` 与 `-webkit-user-select: none`，因此页面默认不可选择文字。presentation CSS 只作用于 `cake-slide-*`，不设置根变量或全局选择规则；Slide 内允许选择文字，便于复制讲义和代码。
+不包含全局 reset，不修改页面的 margin 或原生 h1 / button / table 的常规样式。导入基础 `style.css` 后，会在 `:root` 提供默认主题变量并设置 `user-select: none` 与 `-webkit-user-select: none`，因此普通界面文字默认不可选中。用户可在配色窗口打开“允许文本选中”；输入框、可编辑正文、日志和明确供复制的内容保留选区。presentation CSS 只作用于 `cake-slide-*`，不设置根变量或全局选择规则；Slide 内允许选择文字，便于复制讲义和代码。
 
 TextBox / TextArea / NumberBox、ComboBox 的搜索输入和 LogView 允许选择文字；ComboBox 的原生选择器和候选项保持不可选择。普通业务正文、原生 pre / code 或 contentEditable 若需要复制，应由应用显式开启选择。Gallery 的代码和 AI 文档阅读区已开启选择。
 
@@ -266,6 +266,8 @@ TextBox / TextArea / NumberBox、ComboBox 的搜索输入和 LogView 允许选�
 
 以下每个三级标题对应一个公开组件。原生类型及扩展属性的精确声明见全文附录；这里说明默认值、DOM 结构、语义和交互边界。
 
+触屏设备上的基础样式允许横纵滚动，限制双击与捏合缩放。TextBox、NumberBox、TextArea、ComboBox 与可搜索输入在粗指针设备上使用至少 16px 的字号，以避免 iOS Safari 聚焦小字号输入框时放大页面。宿主页面应声明 `width=device-width, initial-scale=1` 的 viewport。
+
 ### CakeProvider
 
 原生 div，ref 指向该 div。可选 `theme='blue'`、`mode='system'`、`density='comfortable'`。theme 为六种 ThemePreset；mode 为 light / dark / system；density 为 comfortable / compact。`accentColor?: string` 启用单色自定义，接受不透明 HEX / RGB；`foreground='auto'` 可取 auto / light / dark，控制全局语义文字与继承文字色的图标，不改变填充背景。`locale='en'` 可设 zh-CN，控制内置局部调整与组件菜单的文案。无效颜色抛出 TypeError，表单应先用 normalizeThemeColor 校验。
@@ -280,7 +282,7 @@ Provider 是可嵌套的 CSS 容器，产生实际 DOM，设置背景、文字�
 
 必须放在 CakeProvider 内；输出一个原生 Button 入口、可选存储错误 status 和一个 Dialog，ref 指向入口按钮。透传 ButtonProps（除 onClick），children 默认 Theme；disabled / loading 状态不可打开。`labels?: Partial<ThemeSettingsLabels>` 覆盖入口、标题、分组、操作、错误和加载文案；内置预设名称为蓝、粉、金、豆沙、绿豆沙、葡萄。`onOpenChange?: (open: boolean) => void` 通知打开和关闭。
 
-弹窗的三个单选分组使用带 aria-labelledby 的 div role=radiogroup，内部保留原生 radio 与同名分组，避免系统 WebKit 在首次交互时重新计算 fieldset / legend 高度。弹窗包含六预设、自定义颜色选择器与 HEX / RGB 文本框、system / light / dark 背景、auto / light / dark 全局文字、明暗阈值以及折叠的局部调整。模式和前景按方案分别记忆；切换预设不清除自定义颜色。每次打开从已应用配置建立草稿，修改立即在当前 Provider 预览。应用提交；取消、Esc、关闭按钮、遮罩和卸载撤销预览；恢复默认只重置当前方案，仍需应用才提交。无效输入显示错误，保留最后有效预览并禁用应用。打开聚焦当前方案，原生 radio 支持方向键，Dialog 约束 Tab 并在关闭时恢复入口焦点；弹窗高度固定为 min(640px, 100dvh - 48px)，切换配色、明暗和自定义颜色时尺寸与位置不变；空间不足时只有正文滚动，标题与底部操作始终可见。默认圆角 32px，继承可覆盖的 --cake-radius-dialog。
+弹窗的三个单选分组使用带 aria-labelledby 的 div role=radiogroup，内部保留原生 radio 与同名分组，避免系统 WebKit 在首次交互时重新计算 fieldset / legend 高度。弹窗包含六预设、自定义颜色选择器与 HEX / RGB 文本框、system / light / dark 背景、auto / light / dark 全局文字、普通按钮细边框、明暗阈值以及折叠的局部调整。细边框默认关闭，可用 `labels.buttonBorder` 自定义名称。“允许文本选中”默认关闭，对当前 Provider 的所有配色生效；`labels.allowTextSelection` 可覆盖其文案。模式、前景和细边框按方案分别记忆；切换预设不清除自定义颜色。每次打开从已应用配置建立草稿，修改立即在当前 Provider 预览。应用提交；取消、Esc、关闭按钮、遮罩和卸载撤销预览；恢复默认只重置当前方案，仍需应用才提交。无效输入显示错误，保留最后有效预览并禁用应用。打开聚焦当前方案，原生 radio 支持方向键，Dialog 约束 Tab 并在关闭时恢复入口焦点；弹窗高度固定为 min(640px, 100dvh - 48px)，切换配色、明暗和自定义颜色时尺寸与位置不变；空间不足时只有正文滚动，标题与底部操作始终可见。默认圆角 32px，继承可覆盖的 --cake-radius-dialog。
 
 `storage?: ThemeStorageAdapter` 可同步或异步，load 返回配置、JSON 字符串、旧配置或 null，save 接收规范化 ThemeConfig。挂载及 adapter 更换时读取并迁移；加载期间禁用入口，读取尚未完成而宿主已更换配置时忽略旧结果。只有应用调用 save；没有适配器就只在内存中使用。保存期间入口用 aria-disabled 阻止再次打开并保留焦点停靠，失败保留已应用效果并显示 status，文字由 labels.storageError 与原始错误信息组成；保存失败时附带重试按钮（labels.retry），重试只再次调用 save。通过 `onStorageError?: (error: unknown, operation: 'load' | 'save') => void` 通知原始错误。读取失败不改变当前配置。适配器应保持引用稳定，避免重复加载；建议同一 Provider 使用一个设置入口。
 
@@ -332,7 +334,7 @@ export function ThemedApp() {
 
 指针点击的捕获阶段先调用消费方 onClickCapture；若该点击和此前的 pointerdown / mousedown 均未 preventDefault，则用 preventScroll 聚焦按钮，确保系统 WebKit 能将原生弹窗焦点恢复到入口。消费方或祖先可在 pointerdown / mousedown 阻止焦点转移，以保留输入焦点；键盘与程序化 click 不额外聚焦。指针焦点不会绘制键盘描边。
 
-默认按钮常态无边框或阴影，使用 control 背景与 5% control-text 混合后的中性底色，悬停对 control-hover 做同样处理；输入框仍保留自己的边线。按下时染上 accent-soft 并下移 1px；各 variant 均保留 1px 下移反馈。primary 使用 primary / primary-ink，粉色主题使用加深的玫红底与白字，悬停与按下逐级加深；ghost 透明；danger 用危险色，悬停和按下保持危险色。动画使用 fast / ease 变量，默认 150ms 与 cubic-bezier(0.29, 0, 0, 1)。loading 显示小 Spinner、保留 children、设置 aria-busy 并禁用按钮。图标由应用传 children；纯图标按钮必须有可访问名称。
+普通按钮使用带主题色的底色，在内置明暗配色中与页面、卡片和弹窗背景的对比度均至少为 1.4:1。悬停时底色略微加深或提亮，按下时增加主题色并下移 1px。可在配色窗口开启 1px 内描边（`--cake-button-edge`），默认关闭。开关只影响普通按钮，切换时按钮尺寸不变；键盘焦点仍使用焦点环；各 variant 均保留 1px 下移反馈。primary 使用 primary / primary-ink，粉色主题使用加深的玫红底与白字，悬停与按下逐级加深；ghost 透明；danger 用危险色，悬停和按下保持危险色。动画使用 fast / ease 变量，默认 150ms 与 cubic-bezier(0.29, 0, 0, 1)。loading 显示小 Spinner、保留 children、设置 aria-busy 并禁用按钮。图标由应用传 children；纯图标按钮必须有可访问名称。
 
 ### Card
 
@@ -360,7 +362,7 @@ export function ThemedApp() {
 
 默认是原生 select，ref 为 HTMLSelectElement。children 使用原生 option / optgroup，支持 Fragment 嵌套；组件递归给它们合并 `cake-combobox-option` / `cake-combobox-group` 样式类，不丢弃已有 className。自定义 React 组件若在内部返回 option，不会被这一步递归展开；需要相同外观时直接传 option 元素。
 
-单选使用 value / defaultValue 和 `onChange(event)`。可以传原生 multiple 或 size，相关选择与提交仍由 select 负责；已验证的定制弹出菜单主要是单选下拉路径，不保证 multiple / size 列表框具有相同弹出外观。disabled、禁用 option / optgroup、required、form、重置和键盘操作保留原生规则。选项值使用字符串。
+支持自定义原生 picker 的浏览器中，选单与触发器等宽，原生和可搜索触发器的箭头采用相同的末端内距。单选使用 value / defaultValue 和 `onChange(event)`。可以传原生 multiple 或 size，相关选择与提交仍由 select 负责；已验证的定制弹出菜单主要是单选下拉路径，不保证 multiple / size 列表框具有相同弹出外观。disabled、禁用 option / optgroup、required、form、重置和键盘操作保留原生规则。选项值使用字符串。
 
 下拉表面与 ContextMenu 共用圆角、padding、颜色、阴影；实现使用 `appearance: base-select`、`::picker(select)`、`::picker-icon`、`::checkmark` 和 anchor-size。支持时显示自定义菜单，picker 最大高度为 min(320px, 视口高度减 16px)，选中项有强调底色和标记，悬停与键盘候选只用中性底色 `--cake-item-hover`，两者不会混淆。不支持时降级为浏览器原生选择器，不是运行时切换到另一个 JS 组件。
 
@@ -391,6 +393,35 @@ indeterminate 设置 DOM input.indeterminate，并输出 aria-checked='mixed'；
 固定 `input type='range'`，类型去掉 type。支持原生 min、max、step、value、defaultValue、onChange、ref。默认数值范围由浏览器决定，建议业务中明确指定。没有 marks、双滑块、值提示或自动格式化；用旁边的 output / 文本显示值，并提供可访问名称。
 
 轨道和滑块由组件样式绘制，未填充部分使用 `--cake-track`，填充部分与滑块使用 `--cake-switch-fill`。组件把当前比例写入 input 的 `--cake-slider-ratio`（0 到 1），支持 SSR 首屏、受控更新、用户拖动和表单重置；不要在 style 中覆盖这个变量。onInput 在内部更新后调用。
+
+### Form
+
+原生 form，支持提交、重置、校验、原生属性和 ref。默认单列，直接子项间距 24px。可组合 Field 和 FormSection。可选 `noWrap` 默认 false；开启时标签、分区标题及说明保持单行，过长内容可在表单内横向滚动。多行输入仍可编辑多行文本。
+
+```tsx example=form-layout
+import { ComboBox, Field, Form, FormSection, TextBox } from '@a1knla/cakeui'
+
+export function SettingsForm() {
+  return (
+    <Form aria-label="运行设置" noWrap>
+      <FormSection title="运行器">
+        <Field label="名称" htmlFor="runner-name">
+          <TextBox id="runner-name" name="name" />
+        </Field>
+        <Field label="默认 Agent" htmlFor="runner-agent">
+          <ComboBox id="runner-agent" name="agent" defaultValue="codex">
+            <option value="codex">Codex</option>
+          </ComboBox>
+        </Field>
+      </FormSection>
+    </Form>
+  )
+}
+```
+
+### FormSection
+
+原生 section，必填 `title: ReactNode`，输出 h3 与 children。标题与字段共用同一列的起止边线，标题和直接子项之间间距 16px。默认由标题提供可访问名称，可覆盖 aria-label / aria-labelledby，ref 指向 section。
 
 ### Field
 
@@ -436,7 +467,7 @@ indeterminate 设置 DOM input.indeterminate，并输出 aria-checked='mixed'；
 
 ### ListView
 
-原生 ul，只负责列表排版。children 使用 ListItem，ref 指向 ul。不是 listbox，没有选择、拖动、虚拟化或键盘选中管理。数据渲染使用应用自己的 map。
+原生 ul，带圆角表面、1px 内边线和 4px 内间距；列表项在悬停时显示圆角底色。children 使用 ListItem，ref 指向 ul。不是 listbox，没有选择、拖动、虚拟化或键盘选中管理。数据渲染使用应用自己的 map。
 
 ### ListItem
 
@@ -569,7 +600,7 @@ onClick 先执行；未 preventDefault 时通过内部 context 请求关闭菜�
 
 单条受控通知，duration<=0 不自动关闭。悬停或焦点进入暂停，离开后按剩余时间继续。open 或 duration 改变会重置计时；仅更换 children 不会重置剩余时间，需要新一轮完整展示时可以改变 key 或重新开启。关闭按钮与计时器请求 onOpenChange(false)，应用更新 open。
 
-默认固定在视口右下 24px，宽度受视口限制，使用普通 z-index，不使用原生顶层或 portal。多个实例会重叠；队列、去重、位置编排和批量关闭由应用负责。open=false 保留空状态容器、卸载通知正文。不要将 Toast 当作必须被确认的 Dialog。
+默认固定在视口末端与底部，留出至少 16px 和设备安全区。短消息按内容宽度展示，长消息在 400px 与可用视口宽度内折行，关闭按钮靠末端，使用普通 z-index，不使用原生顶层或 portal。多个实例会重叠；队列、去重、位置编排和批量关闭由应用负责。open=false 保留空状态容器、卸载通知正文。不要将 Toast 当作必须被确认的 Dialog。
 
 ### Accordion
 
@@ -1308,7 +1339,7 @@ export function ActivityLog() {
 
 #### 纯计算与配置 API
 
-从 `@a1knla/cakeui/theme` 导入，不依赖 React，也不在导入或计算时访问 DOM / localStorage。浏览器构建对应 `CakeUI.theme`。`ThemeConfig` 当前 version=2，保存 scheme、规范化 customColor，以及按方案记忆的 options；每项含 mode、foreground、可选 light / dark 语义色对覆盖、textRoles 与 components；顶层 foregroundThreshold 为可选 0–100 相对亮度百分比，缺省 18，所有配色共享。旧 version=2 配置无需结构迁移；旧 foreground=light/dark 现在是全局文字选择，原有填充色保持不变。
+从 `@a1knla/cakeui/theme` 导入，不依赖 React，也不在导入或计算时访问 DOM / localStorage。浏览器构建对应 `CakeUI.theme`。`ThemeConfig` 的可选 `allowTextSelection: boolean` 控制普通文字选区，缺省为关闭，可通过 createThemeConfig / updateThemeConfig 设置。当前 version=2，保存 scheme、规范化 customColor，以及按方案记忆的 options；每项含 mode、foreground、可选 `buttonBorder?: boolean`（缺省为关闭）、可选 light / dark 语义色对覆盖、textRoles 与 components；顶层 foregroundThreshold 为可选 0–100 相对亮度百分比，缺省 18，所有配色共享。旧 version=2 配置无需结构迁移；旧 foreground=light/dark 现在是全局文字选择，原有填充色保持不变。
 
 | API                                             | 行为                                                                                                                   |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -1375,7 +1406,7 @@ applyTheme 只管理自己写入的变量；update 用完整语义集合替换�
 
 `.cake-theme` 作用域内移除浏览器默认 outline，交互组件用内描边表示键盘焦点；Provider 记录指针输入后隐藏非输入控件的焦点描边，包括弹窗关闭恢复到入口的焦点，下次普通键盘操作恢复。文本输入仍在聚焦时显示内描边；没有 Provider 时使用浏览器的 focus-visible 判断。可通过 --cake-focus-color 覆盖颜色（默认 --cake-focus，primary 按钮使用 --cake-on-accent），forced-colors 下使用系统 Highlight。Dialog、TabPanel 等结构容器不绘制整框焦点外边线；可聚焦的 LogView 使用滚动条颜色提示。应用自定义交互控件可提供自己的 focus-visible 样式。
 
-Chromium / WebKit 使用原生滚动条与原生滚动行为，通过轨道 margin 避开圆角，不增加容器 padding 或改变可视高度。Card、LogView、TextArea 和浮层分别按圆角预设轨道内缩；正文内部滚动的 Dialog 使用 2px。可在实际滚动元素设置以下变量，覆盖所继承的值；Firefox 等不支持 WebKit 滚动条伪元素的浏览器保留系统滚动条，轨道内缩不生效：
+主题内的原生滚动条默认隐藏滑块。滚动过程中显示，停止约 700ms 后隐藏；指针停在滑块上或滚动容器获得可见键盘焦点时也会显示。强制颜色模式使用系统滚动条。显隐保留原生拖动和滚动区域尺寸。Chromium / WebKit 通过轨道 margin 避开圆角，不增加容器 padding 或改变可视高度。Card、LogView、TextArea 和浮层分别按圆角预设轨道内缩；正文内部滚动的 Dialog 使用 2px。可在实际滚动元素设置以下变量，覆盖所继承的值；Firefox 使用标准 scrollbar-color，指针停在滚动区时显示滑块，轨道内缩不生效：
 
 | 变量                                                      | 默认值与用途                                |
 | --------------------------------------------------------- | ------------------------------------------- |
@@ -1383,7 +1414,7 @@ Chromium / WebKit 使用原生滚动条与原生滚动行为，通过轨道 marg
 | --cake-scrollbar-inset-block                              | 0px，纵向两端内缩；组件按圆角覆盖           |
 | --cake-scrollbar-inset-start / --cake-scrollbar-inset-end | 回退到 inset-block，分别覆盖纵向起点 / 终点 |
 | --cake-scrollbar-inset-inline                             | 0px，横向两端内缩；组件按圆角覆盖           |
-| --cake-scrollbar-thumb                                    | muted 的 35% 混合色，可覆盖滑块颜色         |
+| --cake-scrollbar-thumb                                    | base-muted 的 45% 混合色，可覆盖滑块颜色    |
 
 `--cake-tone` / `--cake-tone-soft` 是组件内部按 tone 计算的派生变量，推荐修改对应主题或状态变量而不是把它们当成全局配色入口。
 
@@ -1512,14 +1543,14 @@ Gallery 构建会检查文档一致性，再将 public 中两个文件复制到 
 ## 附录 A. 当前构建身份与公开导出
 
 - 包名：@a1knla/cakeui
-- 版本：0.6.4
+- 版本：0.6.5
 - 署名：hatsune-miku
 - React peer：>=19.0.0；React DOM peer：>=19.0.0
-- 公开组件：69 个；下列分组分别与两个公开入口一致。
-- 文档 / package.json / src 内容指纹（SHA-256）：bcf920c42a4b321301da077e14663fbd5de7823d0172da012f534a7a13d260a9
+- 公开组件：71 个；下列分组分别与两个公开入口一致。
+- 文档 / package.json / src 内容指纹（SHA-256）：6b8bbf1118dce9634c4909efed0af38ac3a06f6396943942a3aab0495e4cf1ca
 - 本文为生成结果，请修改 docs/ai.md 或相应源码后运行 npm run docs:build。
 
-- src/index.ts（49 个）：Accordion, AccordionItem, Alert, Avatar, Badge, Breadcrumb, BreadcrumbItem, Button, CakeProvider, Card, CheckBox, ComboBox, ContextMenu, Dialog, Dot, Field, GroupBox, HoverTips, ListItem, ListView, LogEntry, LogView, MenuItem, MenuSeparator, NumberBox, Pagination, ProgressBar, RadioButton, Separator, Skeleton, Slider, Spinner, Switch, Tab, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TabList, TabPanel, Tabs, Tag, TextArea, TextBox, ThemeSettings, Toast, WhatsThis
+- src/index.ts（51 个）：Accordion, AccordionItem, Alert, Avatar, Badge, Breadcrumb, BreadcrumbItem, Button, CakeProvider, Card, CheckBox, ComboBox, ContextMenu, Dialog, Dot, Field, Form, FormSection, GroupBox, HoverTips, ListItem, ListView, LogEntry, LogView, MenuItem, MenuSeparator, NumberBox, Pagination, ProgressBar, RadioButton, Separator, Skeleton, Slider, Spinner, Switch, Tab, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TabList, TabPanel, Tabs, Tag, TextArea, TextBox, ThemeSettings, Toast, WhatsThis
 - src/presentation/index.ts（20 个）：SlideDeck, SlideNavigator, SlideTree, SlideTreeItem, SlidePlaybackMenu, SlideSubmenu, Slide, SlideHeader, SlideTitle, SlideText, SlideFooter, SlideColumns, SlidePanel, SlideList, SlideListItem, SlideStat, SlideFigure, SlideImage, SlideQuote, SlideCode
 - src/theme/index.ts：normalizeThemeColor, themeContrast, themePresets, resolveThemePreset, textRoles, validateThemeConfig, createThemeConfig, resolveThemeOptions, updateThemeConfig, resetThemeScheme, serializeThemeConfig, migrateThemeConfig, generateTheme, applyTheme, createThemeStorage；独立配置、计算与作用域接口。
 
@@ -1625,6 +1656,14 @@ export interface FieldProps extends ComponentPropsWithRef<'div'> {
   error?: ReactNode
 }
 
+export interface FormProps extends ComponentPropsWithRef<'form'> {
+  noWrap?: boolean
+}
+
+export interface FormSectionProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {
+  title: ReactNode
+}
+
 export interface GroupBoxProps extends ComponentPropsWithRef<'fieldset'> {
   label: ReactNode
 }
@@ -1725,6 +1764,8 @@ export type TextAreaProps = ComponentPropsWithRef<'textarea'>
 export type TextBoxProps = ComponentPropsWithRef<'input'>
 
 export interface ThemeSettingsLabels {
+  buttonBorder?: string
+  allowTextSelection?: string
   open: string
   title: string
   scheme: string
@@ -1958,6 +1999,7 @@ export interface ThemeColorPair {
 export interface ThemeSchemeOptions {
   mode: ThemeMode
   foreground: ThemeForeground
+  buttonBorder?: boolean
   textRoles?: Partial<Record<ResolvedThemeMode, Partial<Record<ThemeTextRole, ThemeForeground>>>>
   components?: Partial<Record<ResolvedThemeMode, Record<string, ThemeComponentForeground>>>
   /** Both members are required. Overrides are opaque colors with contrast >= 4.5. */
@@ -1966,6 +2008,7 @@ export interface ThemeSchemeOptions {
 
 export interface ThemeConfig {
   version: 2
+  allowTextSelection?: boolean
   scheme: ThemeScheme
   customColor: string
   /** Relative luminance percent, 0–100. Default 18; larger values prefer light text. */
@@ -1974,10 +2017,12 @@ export interface ThemeConfig {
 }
 
 export interface ThemeConfigInput {
+  allowTextSelection?: boolean
   scheme?: ThemeScheme
   customColor?: string
   mode?: ThemeMode
   foreground?: ThemeForeground
+  buttonBorder?: boolean
   foregroundThreshold?: number
   textRoles?: ThemeSchemeOptions['textRoles']
   components?: ThemeSchemeOptions['components']
@@ -2063,6 +2108,7 @@ export declare function createThemeStorage(
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--cake-accent-fill`       | `var(--cake-primary)`                                                                                                                                                                                                             |
 | `--cake-border`            | `var(--cake-line)`                                                                                                                                                                                                                |
+| `--cake-button-edge`       | `none`                                                                                                                                                                                                                            |
 | `--cake-button-gap`        | `7px`                                                                                                                                                                                                                             |
 | `--cake-button-padding`    | `7px 14px`                                                                                                                                                                                                                        |
 | `--cake-button-weight`     | `500`                                                                                                                                                                                                                             |
@@ -2111,6 +2157,7 @@ export declare function createThemeStorage(
 | `--cake-tip-padding`       | `9px 12px`                                                                                                                                                                                                                        |
 | `--cake-tip-width`         | `300px`                                                                                                                                                                                                                           |
 | `--cake-track`             | `color-mix(in srgb, var(--cake-base-muted) 28%, transparent)`                                                                                                                                                                     |
+| `--cake-user-select`       | `none`                                                                                                                                                                                                                            |
 
 ### 十二套预设配色的变量
 
@@ -2132,10 +2179,10 @@ export declare function createThemeStorage(
 | `--cake-base-text`                    | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |
 | `--cake-base-warning`                 | `#80602d`                                     | `#e2c18f`                                 | `#80602d`                                         | `#e2c18f`                                         | `#80602d`                                     | `#e2c18f`                                 | `#8d6100`                                    | `#d9c9a6`                                | `#8d6100`                                    | `#d9c9a6`                                | `#875d00`                                    | `#d9c9a6`                                |
 | `--cake-bg`                           | `#f6f8fb`                                     | `#202226`                                 | `#f4f1ee`                                         | `#16151a`                                         | `#f8f5ef`                                     | `#211f1c`                                 | `#fff5f2`                                    | `#272123`                                | `#f4f6ee`                                    | `#202520`                                | `#faf7f9`                                    | `#231f22`                                |
-| `--cake-button`                       | `#f3f5f5`                                     | `#45484c`                                 | `#f3f3f2`                                         | `#39393c`                                         | `#f5f3f3`                                     | `#494642`                                 | `#f5f2f1`                                    | `#403b3c`                                | `#f2f2f1`                                    | `#393e39`                                | `#f3f2f3`                                    | `#3c393b`                                |
-| `--cake-button-active`                | `#d6e7f7`                                     | `#3e5e7d`                                 | `#f5e3e7`                                         | `#432b34`                                         | `#f3d3b9`                                     | `#715543`                                 | `#f2e1e0`                                    | `#47363a`                                | `#e8eee0`                                    | `#404a3d`                                | `#f4eff6`                                    | `#4c464f`                                |
-| `--cake-button-active-text`           | `#294866`                                     | `#f4f9ff`                                 | `#9a3653`                                         | `#f2c4cf`                                         | `#513b2e`                                     | `#fff7ef`                                 | `#825a62`                                    | `#c49ba2`                                | `#5f6e57`                                    | `#adc89e`                                | `#716979`                                    | `#d6c8e5`                                |
-| `--cake-button-hover`                 | `#f4f5f5`                                     | `#4c4f53`                                 | `#f4f4f4`                                         | `#464548`                                         | `#f5f4f4`                                     | `#504d49`                                 | `#f2eded`                                    | `#464142`                                | `#eff1ed`                                    | `#404440`                                | `#f1f0f2`                                    | `#423f42`                                |
+| `--cake-button`                       | `#cad4e0`                                     | `#4b545e`                                 | `#e3c7cc`                                         | `#513541`                                         | `#dacfc6`                                     | `#595047`                                 | `#e0cfce`                                    | `#57474b`                                | `#ccd3c5`                                    | `#4e584b`                                | `#d6d2d9`                                    | `#59535c`                                |
+| `--cake-button-active`                | `#abbbcc`                                     | `#626d7a`                                 | `#d8acb5`                                         | `#6f4351`                                         | `#c4b5a9`                                     | `#74675c`                                 | `#d1b9bb`                                    | `#6e575c`                                | `#c0cab7`                                    | `#64705f`                                | `#cfc9d4`                                    | `#726c77`                                |
+| `--cake-button-active-text`           | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |
+| `--cake-button-hover`                 | `#c2ccd8`                                     | `#535c65`                                 | `#dabfc3`                                         | `#593e49`                                         | `#d1c7be`                                     | `#61584f`                                 | `#d7c6c6`                                    | `#5f4f53`                                | `#c4cbbd`                                    | `#566053`                                | `#cdc9d0`                                    | `#615b64`                                |
 | `--cake-button-hover-text`            | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |
 | `--cake-button-text`                  | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |
 | `--cake-check-accent`                 | `var(--cake-accent)`                          | `var(--cake-accent)`                      | `var(--cake-accent)`                              | `var(--cake-accent)`                              | `var(--cake-accent)`                          | `var(--cake-accent)`                      | `var(--cake-primary)`                        | `var(--cake-primary)`                    | `var(--cake-primary)`                        | `var(--cake-primary)`                    | `var(--cake-primary)`                        | `var(--cake-primary)`                    |
@@ -2157,7 +2204,7 @@ export declare function createThemeStorage(
 | `--cake-disabled-opacity`             | `initial`                                     | `initial`                                 | `initial`                                         | `initial`                                         | `initial`                                     | `initial`                                 | `1`                                          | `1`                                      | `1`                                          | `1`                                      | `1`                                          | `1`                                      |
 | `--cake-editor-accent-ink`            | `#294866`                                     | `#f4f9ff`                                 | `#9a3653`                                         | `#f2c4cf`                                         | `#513b2e`                                     | `#fff7ef`                                 | `#825a62`                                    | `#c49ba2`                                | `#5f6e57`                                    | `#adc89e`                                | `#716979`                                    | `#d6c8e5`                                |
 | `--cake-editor-accent-soft-hover-ink` | `#294866`                                     | `#f4f9ff`                                 | `#9a3653`                                         | `#f2c4cf`                                         | `#513b2e`                                     | `#fff7ef`                                 | `#79545b`                                    | `#ceabb1`                                | `#5c6b54`                                    | `#c1d6b6`                                | `#6e6776`                                    | `#dacde8`                                |
-| `--cake-editor-button-active-text`    | `#294866`                                     | `#f4f9ff`                                 | `#9a3653`                                         | `#f2c4cf`                                         | `#513b2e`                                     | `#fff7ef`                                 | `#825a62`                                    | `#c49ba2`                                | `#5f6e57`                                    | `#adc89e`                                | `#716979`                                    | `#d6c8e5`                                |
+| `--cake-editor-button-active-text`    | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |
 | `--cake-editor-button-hover-text`     | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |
 | `--cake-editor-button-text`           | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |
 | `--cake-editor-control-active-text`   | `#29313a`                                     | `#edf0f3`                                 | `#2a2521`                                         | `#e7e2df`                                         | `#2f2a25`                                     | `#f1ebe4`                                 | `#2e2528`                                    | `#f6eff0`                                | `#232a22`                                    | `#eef2ea`                                | `#25232a`                                    | `#f4f3f7`                                |

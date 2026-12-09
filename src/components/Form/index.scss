@@ -1,0 +1,12 @@
+.cake-form {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  min-inline-size: 0;
+  margin: 0;
+  &[data-no-wrap='true'] {
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+}

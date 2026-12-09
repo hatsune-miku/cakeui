@@ -40,6 +40,7 @@ export interface ThemeColorPair {
 export interface ThemeSchemeOptions {
   mode: ThemeMode
   foreground: ThemeForeground
+  buttonBorder?: boolean
   textRoles?: Partial<Record<ResolvedThemeMode, Partial<Record<ThemeTextRole, ThemeForeground>>>>
   components?: Partial<Record<ResolvedThemeMode, Record<string, ThemeComponentForeground>>>
   /** Both members are required. Overrides are opaque colors with contrast >= 4.5. */
@@ -47,6 +48,7 @@ export interface ThemeSchemeOptions {
 }
 export interface ThemeConfig {
   version: 2
+  allowTextSelection?: boolean
   scheme: ThemeScheme
   customColor: string
   /** Relative luminance percent, 0–100. Default 18; larger values prefer light text. */
@@ -54,10 +56,12 @@ export interface ThemeConfig {
   options: Partial<Record<ThemeScheme, ThemeSchemeOptions>>
 }
 export interface ThemeConfigInput {
+  allowTextSelection?: boolean
   scheme?: ThemeScheme
   customColor?: string
   mode?: ThemeMode
   foreground?: ThemeForeground
+  buttonBorder?: boolean
   foregroundThreshold?: number
   textRoles?: ThemeSchemeOptions['textRoles']
   components?: ThemeSchemeOptions['components']

@@ -1,4 +1,7 @@
 .presentation-body {
+  @media (any-pointer: coarse) {
+    touch-action: pan-x pan-y;
+  }
   margin: 0;
   background: #eef2f6;
   color: #29313a;

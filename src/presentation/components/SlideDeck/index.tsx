@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react'
 
+import { trackScrollbars } from '../../../scrollbars'
 import {
   type ThemeConfig,
   type ThemeForeground,
@@ -132,6 +133,7 @@ export function SlideDeck({
   const [fullscreenError, setFullscreenError] = useState(false)
   const copy = { ...defaultLabels, ...labels }
   useImperativeHandle(ref, () => root.current!, [])
+  useEffect(() => trackScrollbars(root.current!.ownerDocument), [])
 
   useEffect(() => {
     setCanFullscreen(typeof root.current?.requestFullscreen === 'function' && document.fullscreenEnabled !== false)

@@ -1,30 +1,44 @@
-// Remove UA focus decoration within the theme scope. Components own keyboard feedback.
-:where(.cake-theme, .cake-theme *) {
-  outline: none;
-  outline-offset: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-
-:where(.cake-theme, .cake-theme *)::-webkit-scrollbar {
-  width: var(--cake-scrollbar-size, 6px);
-  height: var(--cake-scrollbar-size, 6px);
-}
-:where(.cake-theme, .cake-theme *)::-webkit-scrollbar-track {
-  background: transparent;
-  margin-block-start: var(--cake-scrollbar-inset-start, var(--cake-scrollbar-inset-block, 0px));
-  margin-block-end: var(--cake-scrollbar-inset-end, var(--cake-scrollbar-inset-block, 0px));
-  margin-inline: var(--cake-scrollbar-inset-inline, 0px);
-}
-:where(.cake-theme, .cake-theme *)::-webkit-scrollbar-thumb {
-  background: var(--cake-scrollbar-thumb, color-mix(in srgb, var(--cake-base-muted) 35%, transparent));
-  border-radius: 99px;
-}
-:where(.cake-theme, .cake-theme *)::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--cake-base-muted) 60%, transparent);
-}
-:where(.cake-theme, .cake-theme *)::-webkit-scrollbar-button {
-  display: none;
-}
-:where(.cake-theme, .cake-theme *)::-webkit-scrollbar-corner {
-  background: transparent;
+@mixin auto-hide {
+  @media (forced-colors: none) {
+    --cake-scrollbar-ink: transparent;
+    --cake-scrollbar-visible-ink: var(
+      --cake-scrollbar-thumb,
+      color-mix(in srgb, var(--cake-base-muted, GrayText) 45%, transparent)
+    );
+    &:where([data-cake-scrolling], :focus-visible),
+    &:where(:hover):not(:where([data-cake-auto-scrollbars], [data-cake-auto-scrollbars] *)) {
+      --cake-scrollbar-ink: var(--cake-scrollbar-visible-ink);
+    }
+    &::-webkit-scrollbar {
+      width: var(--cake-scrollbar-size, 6px);
+      height: var(--cake-scrollbar-size, 6px);
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+      margin-block-start: var(--cake-scrollbar-inset-start, var(--cake-scrollbar-inset-block, 0px));
+      margin-block-end: var(--cake-scrollbar-inset-end, var(--cake-scrollbar-inset-block, 0px));
+      margin-inline: var(--cake-scrollbar-inset-inline, 0px);
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--cake-scrollbar-ink);
+      border-radius: 99px;
+    }
+    &::-webkit-scrollbar-thumb:hover,
+    &::-webkit-scrollbar-thumb:active {
+      background: color-mix(in srgb, var(--cake-base-muted, GrayText) 65%, transparent);
+    }
+    &::-webkit-scrollbar-button {
+      display: none;
+    }
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: var(--cake-scrollbar-ink) transparent;
+      // Engines without thumb selectors reveal the handle when its scroll region is hovered.
+      &:where(:hover:not([data-cake-auto-scrollbars])) {
+        scrollbar-color: var(--cake-scrollbar-visible-ink) transparent;
+      }
+    }
+  }
 }

@@ -74,6 +74,33 @@ describe('theme colors and semantics', () => {
       }
   })
 
+  it('separates ordinary buttons from canvas, cards and dialogs with the border switched off', () => {
+    const schemes = [...themePresets.map((preset) => preset.id), 'custom'] as const
+    for (const scheme of schemes)
+      for (const mode of ['light', 'dark'] as const) {
+        const { pairs, variables } = generateTheme(createThemeConfig({ scheme, mode }))
+        expect(variables['--cake-button-edge']).toBe('none')
+        for (const surface of [pairs.canvas, pairs.surface, pairs.surfaceRaised])
+          expect(
+            themeContrast(pairs.button.background, surface.background),
+            scheme + '/' + mode
+          ).toBeGreaterThanOrEqual(1.4)
+      }
+  })
+
+  it('restores a saved button border per scheme and rejects invalid border settings', () => {
+    const old = createThemeConfig({ scheme: 'dousha' })
+    const on = updateThemeConfig(old, { buttonBorder: true })
+    const saved = migrateThemeConfig(serializeThemeConfig(on))
+    expect(generateTheme(saved).variables['--cake-button-edge']).toContain('inset 0 0 0 1px')
+    expect(generateTheme(updateThemeConfig(saved, { scheme: 'gold' })).variables['--cake-button-edge']).toBe('none')
+    expect(updateThemeConfig(saved, { buttonBorder: false })).toEqual(old)
+    expect(resolveThemeOptions(resetThemeScheme(saved)).buttonBorder).toBeUndefined()
+    expect(
+      validateThemeConfig({ ...old, options: { dousha: { ...old.options.dousha, buttonBorder: 'false' } } }).valid
+    ).toBe(false)
+  })
+
   it('paints visible selection controls for every preset and mode', () => {
     for (const preset of themePresets)
       for (const mode of ['light', 'dark'] as const) {

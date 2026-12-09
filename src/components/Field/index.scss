@@ -1,7 +1,8 @@
 .cake-field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
   min-width: 0;
   .cake-field-label {
     display: inline-flex;

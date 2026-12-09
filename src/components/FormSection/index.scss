@@ -1,0 +1,12 @@
+.cake-form-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-inline-size: 0;
+  .cake-form-section-title {
+    margin: 0;
+    color: var(--cake-text);
+    font: inherit;
+    font-weight: 600;
+  }
+}

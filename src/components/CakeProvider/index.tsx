@@ -1,6 +1,7 @@
 import { type CSSProperties, type ComponentPropsWithRef, useEffect, useMemo, useRef, useState } from 'react'
 
 import { trackFocusInput } from '../../focus'
+import { trackScrollbars } from '../../scrollbars'
 import { createThemeConfig, migrateThemeConfig, resolveThemeOptions, serializeThemeConfig } from '../../theme'
 import type { ThemeConfig, ThemeForeground, ThemePreset, ThemeStorageAdapter } from '../../theme'
 import { ThemeContext } from '../../theme/context'
@@ -39,6 +40,7 @@ export function CakeProvider({
   ...props
 }: CakeProviderProps) {
   useEffect(() => trackFocusInput(document), [])
+  useEffect(() => trackScrollbars(document), [])
   const base =
     defaultConfig ??
     createThemeConfig({ scheme: accentColor ? 'custom' : theme, customColor: accentColor, mode, foreground })

@@ -1,5 +1,15 @@
 # 设计记录
 
+## CakeDesign revision 7
+
+CakeUI 的设计依据为 [CakeDesign revision 7](https://g.vanillacake.cn/s/hernTCWR-k5m.md)。相邻元素难以分辨时，可以用细实线标出控件边界，也可以用底色分区。按控件用途选择，避免给每一层容器都叠加轮廓。
+
+普通按钮用带主题色的填充与页面、卡片和弹窗区分；配色窗口可以按方案开启 1px 内描边，默认关闭。边框绘制在按钮内部，键盘聚焦时由焦点环接替。滚动条空闲时隐藏滑块，滚动时显示，显隐不占用额外空间。
+
+## 表单、列表与通知
+
+表单使用同一条内容边线对齐标题、标签、输入与说明。字段间距大于标签与控件间距。ListView 使用圆角表面和一圈细内边线。Toast 按消息内容收窄，关闭按钮与末端边线对齐。普通文字选区由用户在配色窗口控制，设置在所有配色之间共享。
+
 ## 单文件演示工程
 
 `presentation-toolkit/` 是独立的 Node / TypeScript 工程，负责将消费方的 React / TSX、SCSS 与导入媒体打包为自包含 HTML。页面继续使用 CakeUI 的 JSX 组合，不在组件库内新增报告专用数据格式、页面模板或业务内容。构建期内嵌资源，运行时仍是普通 React DOM；支持本地预览和 Node API。工具本身不发布网站或 npm 包，主库发布产物不包含它。
@@ -38,7 +48,7 @@ ThemeSettings 使用现有 Button、RadioButton、TextBox、Dialog。Provider �
 
 ThemeSettings 的分组改用普通 flex 容器与具名 radiogroup；系统 WebKit 首次显示 fieldset 时可能重复计入 legend 的高度，后续焦点 / 点击重排再减掉。新结构保留原生 radio 及方向键操作，不通过强制 reflow 或延时掩盖布局变化。
 
-CakeProvider 在同一文档共享输入方式监听；指针操作后抑制非输入控件的 focus-visible 内描边，键盘操作恢复，避免原生弹窗恢复焦点时继承错误的焦点可见状态。监听不改变焦点或取消事件，最后一个 Provider 卸载时清理。普通按钮改为无边线，底色混入 5% 前景以区分表面；输入边线保持独立。
+CakeProvider 在同一文档共享输入方式监听；指针操作后抑制非输入控件的 focus-visible 内描边，键盘操作恢复，避免原生弹窗恢复焦点时继承错误的焦点可见状态。监听不改变焦点或取消事件，最后一个 Provider 卸载时清理。此版本曾用 5% 前景混色取代普通按钮边线。当前默认底色与可选边框见本文的 CakeDesign revision 7 记录。
 
 ## 0.3.0：对齐 AnyDrop
 
@@ -54,7 +64,7 @@ AnyDrop 是组件样式的最终蓝本。参考之间出现冲突，尤其是配
 | KFC Client            | `src/ui/styles/_tokens.scss`、`_buttons.scss`、`App.scss` 与相关布局                                  | 蓝 / 金配色与舒适密度参考；粉色与紧凑密度以 AnyDrop 为准 |
 | KVM                   | `panel/src/components/ui/Select`、`Field`、`Badge`                                                    | 原生选择、清楚的表单标签、紧凑低饱和状态标签             |
 | WalAssistantLark      | `src/components/LogsView`                                                                             | 时间与正文分栏、较密日志行、相邻时间可以省略、追加跟随   |
-| CakeDesign revision 6 | [SKILL.md](https://raw.githubusercontent.com/hatsune-miku/cakedesign-skill/refs/heads/main/SKILL.md)  | 按下反馈、减少交互步骤、状态提示                         |
+| CakeDesign revision 7 | [设计规范](https://g.vanillacake.cn/s/hernTCWR-k5m.md)                                                | 按下反馈、减少交互步骤、状态提示                         |
 
 参考项目的组件名称与实现位置可能不同，例如 KVM 使用 Select / Badge，AnyDrop 的组件样式在统一文件内。CakeUI 使用 ComboBox、Tag、HoverTips、TextBox、CheckBox 等名称。
 
@@ -73,7 +83,7 @@ AnyDrop 是组件样式的最终蓝本。参考之间出现冲突，尤其是配
 
 ## 从参考中作出的调整
 
-- 默认按钮常态保持中性，按下时按 AnyDrop 的方式染上主题色并轻微下移；输入框聚焦仅保留一圈内描边。
+- 普通按钮常态使用低饱和的主题底色，按下时加强主题色并轻微下移；输入框聚焦仅保留一圈内描边。
 - 页面默认不可选择文字，输入框、日志及示例代码区允许选择和复制。
 - 状态标签使用与填充匹配的 `accent-ink`，保留参考配色的色调，同时改善小字号文字对比度。
 - 日志跟随尊重用户当前阅读位置，不在每次追加时强行拉回底部。

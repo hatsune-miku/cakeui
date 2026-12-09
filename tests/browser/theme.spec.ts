@@ -173,6 +173,94 @@ test('failed save retains applied preview, system changes update colors, and nar
   await expect(dialog).not.toBeVisible()
 })
 
+test('applying the theme preserves the dialog layout during its exit transition', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/tests/browser/fixtures/theme/')
+  await page.getByRole('button', { name: 'Theme', exact: true }).click()
+  const dialog = page.locator('.cake-theme-settings-dialog')
+  await expect(dialog).toHaveCSS('opacity', '1')
+  // Keep the exit frame visible long enough to measure it even on a busy runner.
+  await dialog.evaluate((element) => element.style.setProperty('--cake-fast', '10s'))
+  function sectionBounds() {
+    return dialog.evaluate((element) =>
+      Array.from(element.children, (section) => section.getBoundingClientRect().toJSON())
+    )
+  }
+  const openBounds = await sectionBounds()
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
+  await expect(dialog).not.toHaveAttribute('open')
+  expect(await sectionBounds()).toEqual(openBounds)
+  await dialog.evaluate((element) => element.getAnimations().forEach((animation) => animation.finish()))
+  await expect(dialog).toBeHidden()
+})
+
+test('thin button borders preview, cancel and persist without changing button geometry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/tests/browser/fixtures/theme/')
+  const button = page.getByRole('button', { name: 'Default', exact: true })
+  const entry = page.getByRole('button', { name: 'Theme', exact: true })
+  const dialog = page.getByRole('dialog', { name: 'Theme settings' })
+  const border = dialog.getByRole('checkbox', { name: 'Thin borders on default buttons' })
+  const bounds = await button.boundingBox()
+  await expect(button).toHaveCSS('box-shadow', 'none')
+  await entry.click()
+  await expect(border).not.toBeChecked()
+  await border.check()
+  await expect(button).toHaveCSS('box-shadow', /inset/)
+  await expect(page.getByTestId('primary')).toHaveCSS('box-shadow', 'none')
+  expect(await button.boundingBox()).toEqual(bounds)
+  await page.keyboard.press('Escape')
+  await expect(button).toHaveCSS('box-shadow', 'none')
+  await entry.click()
+  await border.check()
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
+  await page.reload()
+  await expect(button).toHaveCSS('box-shadow', /inset/)
+  await entry.click()
+  await expect(border).toBeChecked()
+  await dialog.getByRole('button', { name: 'Reset this scheme' }).click()
+  await expect(border).not.toBeChecked()
+})
+
+test('text selection previews, cancels and persists across schemes while editable text stays selectable', async ({
+  page,
+}) => {
+  await page.goto('/tests/browser/fixtures/theme/')
+  const scope = page.getByTestId('scope')
+  const entry = page.getByRole('button', { name: 'Theme', exact: true })
+  const dialog = page.getByRole('dialog', { name: 'Theme settings' })
+  const allow = dialog.getByRole('checkbox', { name: 'Allow text selection' })
+  await expect(scope).toHaveCSS('user-select', 'none')
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveCSS('user-select', 'text')
+  await entry.click()
+  await allow.check()
+  await expect(scope).toHaveCSS('user-select', 'text')
+  await page.keyboard.press('Escape')
+  await expect(scope).toHaveCSS('user-select', 'none')
+  await entry.click()
+  await allow.check()
+  await dialog.getByRole('radio', { name: '豆沙', exact: true }).check()
+  await expect(allow).toBeChecked()
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
+  await page.reload()
+  await expect(scope).toHaveCSS('user-select', 'text')
+  await expect(page.getByTestId('nested')).toHaveCSS('user-select', 'none')
+})
+
+test('the native scrollbar appears while scrolling and hides again without reflow', async ({ page }) => {
+  await page.goto('/tests/browser/fixtures/theme/')
+  await page.getByRole('button', { name: 'Theme', exact: true }).click()
+  const body = page.getByRole('dialog', { name: 'Theme settings' }).locator('.cake-dialog-body')
+  const bounds = await body.boundingBox()
+  await body.hover()
+  await expect(body).toHaveCSS('--cake-scrollbar-ink', 'transparent')
+  await page.mouse.wheel(0, 160)
+  await expect(body).not.toHaveCSS('--cake-scrollbar-ink', 'transparent')
+  await expect(body).toHaveCSS('--cake-scrollbar-ink', 'transparent')
+  expect(await body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+  expect(await body.boundingBox()).toEqual(bounds)
+})
+
 test('theme choices accept a single pointer click without moving the dialog', async ({ page }) => {
   for (const viewport of [
     { width: 1060, height: 770 },

@@ -1,8 +1,8 @@
 @use '../../theme/generated' as palette;
 :root,
 .cake-theme {
-  user-select: none;
-  -webkit-user-select: none;
+  user-select: var(--cake-user-select, none);
+  -webkit-user-select: var(--cake-user-select, none);
   @include palette.theme('blue', 'light');
   color-scheme: var(--cake-color-scheme);
   --cake-radius-small: 10px;
@@ -122,5 +122,11 @@
     --cake-fast: 0ms;
     --cake-normal: 0ms;
     --cake-slow: 0ms;
+  }
+}
+@media (any-pointer: coarse) {
+  :root,
+  .cake-theme {
+    touch-action: pan-x pan-y;
   }
 }

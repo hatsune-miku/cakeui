@@ -3,24 +3,31 @@
   @include tones;
   position: fixed;
   z-index: 1000;
-  inset: auto 24px 24px auto;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: min(400px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
   display: flex;
   align-items: center;
-  gap: 18px;
-  max-width: min(400px, calc(100vw - 48px));
+  justify-content: space-between;
+  gap: 12px;
   border-radius: var(--cake-radius-medium);
   background: var(--cake-popup);
   color: var(--cake-popup-text);
   &[data-open='true'] {
-    padding: 10px 12px 10px 18px;
+    padding: 6px 8px 6px 14px;
     box-shadow: var(--cake-shadow);
     animation: cake-tip-enter var(--cake-normal) var(--cake-ease);
   }
   .cake-toast-content {
     color: var(--cake-tone);
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     font-size: 13px;
+  }
+  .cake-toast-dismiss {
+    flex: none;
+    margin-inline-start: auto;
   }
 }

@@ -21,6 +21,18 @@ function pair(background: string, foreground: string): ThemeColorPair {
 function accessiblePair(background: string, foreground = foregroundFor(background)): ThemeColorPair {
   return pair(readable(background, foreground), foreground)
 }
+// Start at the darkest light surface or the lightest dark surface. This keeps a borderless
+// button legible as a shape on the canvas, a card and a dialog with the same fill.
+function buttonPairs(surface: string, tint: string, text: string) {
+  const rest = readable(mix(surface, tint, 0.22), surface, 1.4)
+  const hover = mix(rest, text, 0.05)
+  const active = readable(mix(hover, tint, 0.18), surface, 1.4)
+  return {
+    button: accessiblePair(rest, text),
+    buttonHover: accessiblePair(hover, text),
+    buttonActive: accessiblePair(active, text),
+  }
+}
 /** One ink for a whole state family, so text never changes polarity between rest, hover and press. */
 function familyInk(ink: string, backgrounds: readonly string[]): string {
   for (const background of backgrounds) ink = strengthen(ink, background) ?? ink
@@ -75,9 +87,7 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
     input: pair(input, readable(text, input)),
     inputHover: pair(inputHover, readable(text, inputHover)),
     inputActive: pair(input, readable(text, input)),
-    button: pair(mix(input, text, 0.05), text),
-    buttonHover: pair(mix(inputHover, text, 0.05), text),
-    buttonActive: pair(soft, readable(seed, soft)),
+    ...buttonPairs(dark ? raised : canvas, seed, text),
     // The neutral ink only decides polarity and the fills; the text below carries the seed's hue.
     accent: accessiblePair(fill, ink),
     accentHover: accessiblePair(hover, ink),
@@ -110,7 +120,7 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
   for (const name of strongPairs) result[name] = pair(result[name].background, strongInk)
   return result
 }
-function legacyPairs(variables: Variables): Pairs {
+function legacyPairs(variables: Variables, mode: ResolvedThemeMode): Pairs {
   function value(name: string): string {
     let result = variables[`--cake-${name}`]
     for (let i = 0; i < 5 && result.startsWith('var('); i++) result = variables[result.slice(4, -1) as keyof Variables]
@@ -133,9 +143,7 @@ function legacyPairs(variables: Variables): Pairs {
     input: pair(color('control'), text),
     inputHover: pair(color('control-hover'), text),
     inputActive: pair(color('control'), text),
-    button: pair(mix(color('control'), text, 0.05), text),
-    buttonHover: pair(mix(color('control-hover'), text, 0.05), text),
-    buttonActive: pair(color('accent-soft'), accentInk),
+    ...buttonPairs(mode === 'dark' ? color('popup') : canvas, color('accent'), text),
     accent: pair(color('primary'), primaryInk),
     accentHover: pair(color('accent-hover'), primaryInk),
     accentActive: pair(color(variables['--cake-primary-active'] ? 'primary-active' : 'accent-hover'), primaryInk),
@@ -194,7 +202,7 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
   const legacy = current.scheme === 'blue' || current.scheme === 'pink' || current.scheme === 'gold'
   const seed = current.scheme === 'custom' ? current.customColor : resolveThemePreset(current.scheme).reference
   const old: Variables = legacy ? { ...legacyPalettes[current.scheme as keyof typeof legacyPalettes][mode] } : {}
-  const pairs = legacy ? legacyPairs(old) : derivedPairs(seed, mode, current.scheme)
+  const pairs = legacy ? legacyPairs(old, mode) : derivedPairs(seed, mode, current.scheme)
   const baseText = pairs.canvas.foreground
   const baseSurfaceText = pairs.surface.foreground
   const baseMuted = pairs.muted.foreground
@@ -203,6 +211,10 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
   for (const name of Object.keys(mapping) as ThemePairName[]) setPair(variables, name, pairs[name])
   Object.assign(variables, {
     '--cake-base-text': baseText,
+    '--cake-user-select': current.allowTextSelection ? 'text' : 'none',
+    '--cake-button-edge': options.buttonBorder
+      ? 'inset 0 0 0 1px color-mix(in srgb, var(--cake-base-text) 22%, transparent)'
+      : 'none',
     '--cake-base-muted': baseMuted,
     '--cake-base-success': pairs.success.foreground,
     '--cake-base-warning': pairs.warning.foreground,

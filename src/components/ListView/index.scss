@@ -3,7 +3,11 @@
   flex-direction: column;
   gap: 3px;
   list-style: none;
-  padding: 0;
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: var(--cake-radius-medium);
+  background: var(--cake-surface);
+  box-shadow: var(--cake-edge);
   margin: 0;
   min-width: 0;
 }

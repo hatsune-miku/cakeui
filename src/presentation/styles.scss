@@ -18,3 +18,8 @@
 @use './components/SlideImage';
 @use './components/SlideQuote';
 @use './components/SlideCode';
+@use '../styles/scrollbars';
+
+:where(.cake-slide-deck, .cake-slide-deck *, .cake-slide-tree) {
+  @include scrollbars.auto-hide;
+}

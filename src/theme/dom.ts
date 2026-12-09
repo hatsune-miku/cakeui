@@ -2,12 +2,15 @@ import { migrateThemeConfig, serializeThemeConfig } from './config'
 import { generateTheme } from './generate'
 import type { ThemeConfig, ThemeController, ThemeStorageAdapter } from './types'
 
+import { trackScrollbars } from '../scrollbars'
+
 const controllers = new WeakMap<HTMLElement, ThemeController>()
 /** Owns only variables it writes. Business variables and subsequent external writes survive cleanup. */
 export function applyTheme(element: HTMLElement, config: ThemeConfig): ThemeController {
   let current = migrateThemeConfig(config)
   generateTheme(current) // Validate before changing the scope or replacing its previous controller.
   controllers.get(element)?.destroy()
+  const stopScrollbars = trackScrollbars(element.ownerDocument)
   const media = element.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)')
   const original = new Map<string, { value: string; priority: string }>()
   const owned = new Map<string, string>()
@@ -44,6 +47,7 @@ export function applyTheme(element: HTMLElement, config: ThemeConfig): ThemeCont
     destroy: () => {
       if (destroyed) return
       destroyed = true
+      stopScrollbars()
       media?.removeEventListener('change', render)
       for (const name of owned.keys()) restore(name)
       if (controllers.get(element) === controller) controllers.delete(element)

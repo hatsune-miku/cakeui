@@ -46,6 +46,8 @@ function validate(value: unknown): ThemeConfig {
   const customColor = normalizeThemeColor(value.customColor)
   if (!customColor) throw new TypeError('customColor must be an opaque HEX or RGB color.')
   if (!record(value.options)) throw new TypeError('options must be a scheme map.')
+  if (value.allowTextSelection !== undefined && typeof value.allowTextSelection !== 'boolean')
+    throw new TypeError('allowTextSelection must be a boolean.')
   const threshold = value.foregroundThreshold
   if (
     threshold !== undefined &&
@@ -58,9 +60,12 @@ function validate(value: unknown): ThemeConfig {
       throw new TypeError('Invalid scheme options.')
     if (!['system', 'light', 'dark'].includes(String(raw.mode))) throw new TypeError('Invalid background mode.')
     if (!['auto', 'light', 'dark'].includes(String(raw.foreground))) throw new TypeError('Invalid accent foreground.')
+    if (raw.buttonBorder !== undefined && typeof raw.buttonBorder !== 'boolean')
+      throw new TypeError('buttonBorder must be a boolean.')
     const entry: ThemeSchemeOptions = {
       mode: raw.mode as ThemeSchemeOptions['mode'],
       foreground: raw.foreground as ThemeSchemeOptions['foreground'],
+      ...(raw.buttonBorder ? { buttonBorder: true } : {}),
     }
     for (const name of ['textRoles', 'components'] as const) {
       const source = raw[name]
@@ -116,6 +121,7 @@ function validate(value: unknown): ThemeConfig {
     version: 2,
     scheme: value.scheme as ThemeConfig['scheme'],
     customColor,
+    ...(value.allowTextSelection ? { allowTextSelection: true } : {}),
     ...(threshold === undefined ? {} : { foregroundThreshold: threshold }),
     options,
   }
@@ -134,10 +140,12 @@ export function createThemeConfig(input: ThemeConfigInput = {}): ThemeConfig {
     scheme,
     customColor: input.customColor ?? defaultColor,
     foregroundThreshold: input.foregroundThreshold,
+    allowTextSelection: input.allowTextSelection,
     options: {
       [scheme]: {
         mode: input.mode ?? 'system',
         foreground: input.foreground ?? 'auto',
+        buttonBorder: input.buttonBorder,
         textRoles: input.textRoles,
         components: input.components,
         ...(input.pairs ? { pairs: input.pairs } : {}),
@@ -158,12 +166,14 @@ export function updateThemeConfig(config: ThemeConfig, patch: ThemeConfigInput):
     scheme,
     customColor: patch.customColor ?? current.customColor,
     foregroundThreshold: patch.foregroundThreshold ?? current.foregroundThreshold,
+    allowTextSelection: patch.allowTextSelection ?? current.allowTextSelection,
     options: {
       ...current.options,
       [scheme]: {
         ...previous,
         mode: patch.mode ?? previous.mode,
         foreground: patch.foreground ?? previous.foreground,
+        buttonBorder: patch.buttonBorder ?? previous.buttonBorder,
         textRoles: patch.textRoles ?? previous.textRoles,
         components: patch.components ?? previous.components,
         pairs: patch.pairs ?? previous.pairs,

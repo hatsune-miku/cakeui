@@ -4,6 +4,7 @@
   position: relative;
   display: inline-flex;
   width: 100%;
+  box-sizing: border-box;
   min-width: 0;
 
   .cake-combobox-native {
@@ -19,24 +20,19 @@
 
   .cake-combobox-search-input {
     @include input;
-    padding-right: 32px;
+    padding-inline-end: 36px;
   }
 
   .cake-combobox-search-arrow {
+    @include picker-arrow;
     position: absolute;
-    right: 14px;
-    top: calc(50% - 5px);
-    width: 7px;
-    height: 7px;
-    border-right: 1.5px solid var(--cake-muted);
-    border-bottom: 1.5px solid var(--cake-muted);
-    transform: rotate(45deg);
-    transition: transform var(--cake-fast) var(--cake-ease);
-    pointer-events: none;
+    inset-inline-end: 14px;
+    top: 50%;
+    transform: translateY(-70%) rotate(45deg);
   }
 
   .cake-combobox-search-input[aria-expanded='true'] ~ .cake-combobox-search-arrow {
-    transform: translateY(3px) rotate(225deg);
+    transform: translateY(-30%) rotate(225deg);
   }
 
   .cake-combobox-search-popup {

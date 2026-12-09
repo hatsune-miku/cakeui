@@ -16,6 +16,7 @@ import type { ThemeConfig, ThemeForeground, ThemePreset, ThemeStorageAdapter } f
 import { ThemeContext } from '../../theme/context'
 import { useThemeMode } from '../../theme/useMode'
 import { Button, type ButtonProps } from '../Button'
+import { CheckBox } from '../CheckBox'
 import { ComboBox } from '../ComboBox'
 import { Dialog } from '../Dialog'
 import { RadioButton } from '../RadioButton'
@@ -24,6 +25,8 @@ import { TextBox } from '../TextBox'
 import { textCopy } from '../ThemePersonalization/copy'
 
 export interface ThemeSettingsLabels {
+  buttonBorder?: string
+  allowTextSelection?: string
   open: string
   title: string
   scheme: string
@@ -360,6 +363,18 @@ export function ThemeSettings({
             ))}
           </div>
         </div>
+        <CheckBox
+          checked={options.buttonBorder ?? false}
+          onChange={(event) => change(updateThemeConfig(draft, { buttonBorder: event.currentTarget.checked }))}
+        >
+          {copy.buttonBorder ?? (scope.locale === 'zh-CN' ? '普通按钮细边框' : 'Thin borders on default buttons')}
+        </CheckBox>
+        <CheckBox
+          checked={draft.allowTextSelection ?? false}
+          onChange={(event) => change(updateThemeConfig(draft, { allowTextSelection: event.currentTarget.checked }))}
+        >
+          {copy.allowTextSelection ?? (scope.locale === 'zh-CN' ? '允许文本选中' : 'Allow text selection')}
+        </CheckBox>
         <div className="cake-theme-settings-threshold">
           <label className="cake-theme-settings-threshold-label" htmlFor={id + '-threshold'}>
             {textLabels.threshold}
