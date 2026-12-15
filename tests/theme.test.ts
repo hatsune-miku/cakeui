@@ -15,7 +15,7 @@ import {
   updateThemeConfig,
   validateThemeConfig,
 } from '../src/theme'
-import { luminance } from '../src/theme/color'
+import { luminance, mix } from '../src/theme/color'
 
 function polarity(pair: { background: string; foreground: string }) {
   return luminance(pair.foreground) > luminance(pair.background) ? 'light' : 'dark'
@@ -74,17 +74,16 @@ describe('theme colors and semantics', () => {
       }
   })
 
-  it('separates ordinary buttons from canvas, cards and dialogs with the border switched off', () => {
+  it('uses neutral control fills for ordinary buttons and the soft accent when pressed', () => {
     const schemes = [...themePresets.map((preset) => preset.id), 'custom'] as const
     for (const scheme of schemes)
       for (const mode of ['light', 'dark'] as const) {
         const { pairs, variables } = generateTheme(createThemeConfig({ scheme, mode }))
         expect(variables['--cake-button-edge']).toBe('none')
-        for (const surface of [pairs.canvas, pairs.surface, pairs.surfaceRaised])
-          expect(
-            themeContrast(pairs.button.background, surface.background),
-            scheme + '/' + mode
-          ).toBeGreaterThanOrEqual(1.4)
+        const text = pairs.canvas.foreground
+        expect(pairs.button.background).toBe(mix(pairs.input.background, text, 0.05))
+        expect(pairs.buttonHover.background).toBe(mix(pairs.inputHover.background, text, 0.05))
+        expect(pairs.buttonActive).toEqual(pairs.accentSoft)
       }
   })
 

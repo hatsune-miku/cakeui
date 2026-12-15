@@ -334,7 +334,7 @@ export function ThemedApp() {
 
 指针点击的捕获阶段先调用消费方 onClickCapture；若该点击和此前的 pointerdown / mousedown 均未 preventDefault，则用 preventScroll 聚焦按钮，确保系统 WebKit 能将原生弹窗焦点恢复到入口。消费方或祖先可在 pointerdown / mousedown 阻止焦点转移，以保留输入焦点；键盘与程序化 click 不额外聚焦。指针焦点不会绘制键盘描边。
 
-普通按钮使用带主题色的底色，在内置明暗配色中与页面、卡片和弹窗背景的对比度均至少为 1.4:1。悬停时底色略微加深或提亮，按下时增加主题色并下移 1px。可在配色窗口开启 1px 内描边（`--cake-button-edge`），默认关闭。开关只影响普通按钮，切换时按钮尺寸不变；键盘焦点仍使用焦点环；各 variant 均保留 1px 下移反馈。primary 使用 primary / primary-ink，粉色主题使用加深的玫红底与白字，悬停与按下逐级加深；ghost 透明；danger 用危险色，悬停和按下保持危险色。动画使用 fast / ease 变量，默认 150ms 与 cubic-bezier(0.29, 0, 0, 1)。loading 显示小 Spinner、保留 children、设置 aria-busy 并禁用按钮。图标由应用传 children；纯图标按钮必须有可访问名称。
+普通按钮常态和悬停时在对应的输入控件底色中混入 5% 正文色，按下时使用柔和强调色。可在配色窗口开启 1px 内描边（`--cake-button-edge`），默认关闭。开关只影响普通按钮，切换时按钮尺寸不变；键盘焦点仍使用焦点环；各 variant 均保留 1px 下移反馈。primary 使用 primary / primary-ink，粉色主题使用加深的玫红底与白字，悬停与按下逐级加深；ghost 透明；danger 用危险色，悬停和按下保持危险色。动画使用 fast / ease 变量，默认 150ms 与 cubic-bezier(0.29, 0, 0, 1)。loading 显示小 Spinner、保留 children、设置 aria-busy 并禁用按钮。图标由应用传 children；纯图标按钮必须有可访问名称。
 
 ### Card
 
