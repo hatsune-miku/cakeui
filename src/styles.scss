@@ -11,6 +11,7 @@
 @use './components/CheckBox/index' as CheckBox;
 @use './components/ComboBox/index' as ComboBox;
 @use './components/ContextMenu/index' as ContextMenu;
+@use './components/DatePicker/index' as DatePicker;
 @use './components/Dialog/index' as Dialog;
 @use './components/Dot/index' as Dot;
 @use './components/Field/index' as Field;
@@ -60,7 +61,7 @@
 :where([contenteditable=''], [contenteditable='true'], [contenteditable='plaintext-only']) {
   -webkit-user-select: text;
   user-select: text;
-  @media (any-pointer: coarse) {
+  @media (pointer: coarse) {
     font-size: max(1em, 16px);
   }
 }

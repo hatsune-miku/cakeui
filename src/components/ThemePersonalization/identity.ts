@@ -7,6 +7,7 @@ export const textTargetClasses = [
   'cake-textarea',
   'cake-numberbox',
   'cake-combobox',
+  'cake-datepicker-trigger',
   'cake-checkbox',
   'cake-radio',
   'cake-switch',

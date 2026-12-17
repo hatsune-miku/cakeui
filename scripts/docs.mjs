@@ -213,7 +213,8 @@ CDN：普通 HTML 使用 <link rel="stylesheet" href="https://vanillacake.cn/cak
 - Inputs use native onChange(event), value / defaultValue / checked. Tabs uses onValueChange(value).
 - Button defaults to type="button". Table and ListView take children, not columns / dataSource.
 - ContextMenu interactive defaults to false: right-down opens and depresses the region; right-release selects only an enabled item under the pointer, otherwise the menu stays open.
-- ComboBox is a native select with option / optgroup; customizable picker appearance depends on browser support.
+- ComboBox accepts option / optgroup. Single selects use a CakeUI list when base-select is unavailable.
+- DatePicker accepts YYYY-MM-DD strings and submits a single date through a native input.
 - No Drawer or SidePanel. Text selection defaults to off. ThemeSettings can enable it across schemes; editors and copyable content retain selection.
 - Presentation CSS is independent and scoped. SlideDeck takes Slide children (including arrays/fragments), not a slides data schema. Keyboard navigation is scoped to the focused deck; printing exposes all slides.
 

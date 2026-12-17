@@ -116,7 +116,7 @@ ESM 构建提供 TypeScript 声明，JS 支持 tree-shaking，React / React DOM 
 
 JS 为单个普通脚本，不需要 type=module、import map、另引 React、npm 安装或本地打包。CSS 需单独加载；JS 不自动注入样式。稳定版发布后更新默认地址；`releases/<版本>/cakeui.min.js` 与同目录 CSS 固定版本且不覆盖，预发布版可通过 `next/` 或固定版本路径访问。只使用实际已发布且存在的版本目录，当前预览没有对应的 npm 正式版本目录。
 
-全局对象为 `window.CakeUI`（经典脚本内也可直接用 CakeUI）：基础 51 个组件位于 CakeUI.Button 等顶层；幻灯片 20 个组件位于 CakeUI.presentation；主题计算与配置函数位于 CakeUI.theme；React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX；希望写 JSX 时预先编译，不要求运行时 Babel。
+全局对象为 `window.CakeUI`（经典脚本内也可直接用 CakeUI）：基础 52 个组件位于 CakeUI.Button 等顶层；幻灯片 20 个组件位于 CakeUI.presentation；主题计算与配置函数位于 CakeUI.theme；React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX；希望写 JSX 时预先编译，不要求运行时 Babel。
 
 #### CDN：基础组件
 
@@ -266,7 +266,7 @@ TextBox / TextArea / NumberBox、ComboBox 的搜索输入和 LogView 允许选�
 
 以下每个三级标题对应一个公开组件。原生类型及扩展属性的精确声明见全文附录；这里说明默认值、DOM 结构、语义和交互边界。
 
-触屏设备上的基础样式允许横纵滚动，限制双击与捏合缩放。TextBox、NumberBox、TextArea、ComboBox 与可搜索输入在粗指针设备上使用至少 16px 的字号，以避免 iOS Safari 聚焦小字号输入框时放大页面。宿主页面应声明 `width=device-width, initial-scale=1` 的 viewport。
+触屏设备上的基础样式允许横纵滚动，限制双击与捏合缩放。仅当主要指针匹配 `(pointer: coarse)` 时，TextBox、NumberBox、TextArea、ComboBox、DatePicker 和可编辑文本才使用至少 16px 的字号，以避免 iOS Safari 聚焦时放大页面。以鼠标或触控板为主要指针的触屏笔记本沿用桌面字号。宿主页面应声明 `width=device-width, initial-scale=1` 的 viewport。
 
 ### CakeProvider
 
@@ -288,7 +288,7 @@ Provider 是可嵌套的 CSS 容器，产生实际 DOM，设置背景、文字�
 
 文字设置按“单个组件 → 当前模式的用途规则 → 全局文字”解析。用途包括 body / button / primary / selected / input / status；显式 auto 使用当前背景和阈值，清除覆盖才回到上一级。用途与组件覆盖分别保存在当前配色的 light / dark 分支，跟随系统时编辑当前实际模式。恢复当前配色不改变全局阈值；阈值有独立恢复入口。设置弹窗与文字菜单自身始终使用默认自动文字，避免把恢复入口变得不可读。
 
-CakeProvider 自动识别 Button、Tab、MenuItem、Tag、TextBox、TextArea、NumberBox、ComboBox、CheckBox、RadioButton、Switch、Card 的根元素。按住右键 600ms 且移动不超过 8px 打开文字菜单；短右键在松开时交回原 ContextMenu，长按不会执行业务点击。原生浏览器菜单无法通过重放恢复。键盘聚焦组件后 Alt+Shift+C 打开；菜单支持上下键、Home / End、Escape / Tab 关闭并恢复焦点。组件卸载、窗口失焦、外部点击、祖先滚动和 resize 关闭菜单。
+CakeProvider 自动识别 Button、Tab、MenuItem、Tag、TextBox、TextArea、NumberBox、ComboBox、DatePicker、CheckBox、RadioButton、Switch、Card 的根元素。按住右键 600ms 且移动不超过 8px 打开文字菜单；短右键在松开时交回原 ContextMenu，长按不会执行业务点击。原生浏览器菜单无法通过重放恢复。键盘聚焦组件后 Alt+Shift+C 打开；菜单支持上下键、Home / End、Escape / Tab 关闭并恢复焦点。组件卸载、窗口失焦、外部点击、祖先滚动和 resize 关闭菜单。
 
 单个组件修改立即生效，并复用同一 Provider 内第一个已挂载 ThemeSettings 的 storage.save；保存失败保留效果并提供重试，同时通知 onStorageError。没有 adapter 时仅在 Provider 内保存；受控 Provider 仍须回写 onThemeChange。设置弹窗有草稿时，组件菜单修改进入草稿，应用才保存、取消撤销。建议每个 Provider 常驻一个 ThemeSettings，勿只在弹窗打开时才挂载它。
 
@@ -346,7 +346,7 @@ export function ThemedApp() {
 
 ### TextBox
 
-原生 input，`type='text'`。支持 type、name、value、defaultValue、placeholder、required、disabled、readOnly、autoComplete、min/max 等对应原生属性，ref 为 HTMLInputElement。可组合 email / password / search / date / file 等原生类型；日期和文件选择器本身由浏览器负责，不是额外的 CakeUI 日期或上传组件。
+原生 input，`type='text'`。支持 type、name、value、defaultValue、placeholder、required、disabled、readOnly、autoComplete、min/max 等对应原生属性，ref 为 HTMLInputElement。可组合 email / password / search / date / file 等原生类型。使用 `type="date"` 时由浏览器提供日期选择界面；需要主题月历时使用 DatePicker。
 
 普通输入 focus 使用一圈内描边（舒适密度 1.5px，紧凑密度 1px），不叠加第二圈 outline。`aria-invalid='true'` 使用危险色内描边。placeholder 不代替 label。
 
@@ -358,17 +358,25 @@ export function ThemedApp() {
 
 固定 `input type='number'`，公开类型去掉 type。支持 min / max / step、原生事件、ref。没有返回 number 的自定义回调，也不内置千分位、货币格式、精度计算或业务范围修正。
 
+### DatePicker
+
+单日期选择器。value、defaultValue、min 和 max 采用 `YYYY-MM-DD` 字符串，空值为 `''`。支持受控和非受控用法，日期以日历日为单位，今天取设备本地日期。min 和 max 均包含边界。支持 placeholder、required、disabled、readOnly、form、name 和表单重置。
+
+用 Field 的 htmlFor 关联 id，或提供 aria-label。className 和 style 作用于容器。ref 指向内部日期 input，调用 focus() 聚焦可见触发器。`onChange(event)` 从 `event.currentTarget.value` 读取提交值。浏览月份及取消选择不会触发变更。
+
+月历跟随 CakeProvider 的 locale，支持 en 和 zh-CN。触发器按 Enter、空格或上下键打开，方向键移动一天或一周，Home / End 移到周一 / 周日，PageUp / PageDown 切换月份，配合 Shift 切换年份。Enter 或空格选中，Escape 取消并返回触发器。底部提供今天和清除。
+
 ### ComboBox
 
-默认是原生 select，ref 为 HTMLSelectElement。children 使用原生 option / optgroup，支持 Fragment 嵌套；组件递归给它们合并 `cake-combobox-option` / `cake-combobox-group` 样式类，不丢弃已有 className。自定义 React 组件若在内部返回 option，不会被这一步递归展开；需要相同外观时直接传 option 元素。
+值和表单提交由原生 select 承载，ref 为 HTMLSelectElement。children 使用原生 option / optgroup，支持 Fragment 嵌套；组件递归给它们合并 `cake-combobox-option` / `cake-combobox-group` 样式类，不丢弃已有 className。自定义 React 组件若在内部返回 option，不会被这一步递归展开；需要相同外观时直接传 option 元素。
 
 支持自定义原生 picker 的浏览器中，选单与触发器等宽，原生和可搜索触发器的箭头采用相同的末端内距。单选使用 value / defaultValue 和 `onChange(event)`。可以传原生 multiple 或 size，相关选择与提交仍由 select 负责；已验证的定制弹出菜单主要是单选下拉路径，不保证 multiple / size 列表框具有相同弹出外观。disabled、禁用 option / optgroup、required、form、重置和键盘操作保留原生规则。选项值使用字符串。
 
-下拉表面与 ContextMenu 共用圆角、padding、颜色、阴影；实现使用 `appearance: base-select`、`::picker(select)`、`::picker-icon`、`::checkmark` 和 anchor-size。支持时显示自定义菜单，picker 最大高度为 min(320px, 视口高度减 16px)，选中项有强调底色和标记，悬停与键盘候选只用中性底色 `--cake-item-hover`，两者不会混淆。不支持时降级为浏览器原生选择器，不是运行时切换到另一个 JS 组件。
+下拉表面与 ContextMenu 共用圆角、padding、颜色、阴影；实现使用 `appearance: base-select`、`::picker(select)`、`::picker-icon`、`::checkmark` 和 anchor-size。支持时显示自定义菜单，picker 最大高度为 min(320px, 视口高度减 16px)，选中项有强调底色和标记，悬停与键盘候选只用中性底色 `--cake-item-hover`，两者不会混淆。单选下拉在缺少 `base-select` 或 `::picker(select)` 且支持 Popover 时自动使用与搜索模式相同的列表，用按钮显示已选项，省去搜索输入。此时 id、className 和 style 作用于可见按钮。方向键移动候选，Home / End 移至首末，Enter 或空格确认，Escape 取消，输入文字按选项前缀定位。
 
-可选 `searchable=false` 开启单选搜索，增加 `searchPlaceholder='Search…'` 和 `emptyText='No matching options'`。仍然接受 option / optgroup，不引入 options 数组或 onValueChange。搜索匹配选项的文字和 value，忽略大小写；分组名称显示在选项旁，禁用项不能选择，hidden 项不参与结果。multiple 或 size > 1 时保留原生 select，不开启搜索。
+设为 `searchable` 可开启单选搜索，默认关闭，增加 `searchPlaceholder='Search…'` 和 `emptyText='No matching options'`。仍然接受 option / optgroup，不引入 options 数组或 onValueChange。搜索匹配选项的文字和 value，忽略大小写；分组名称显示在选项旁，禁用项不能选择，hidden 项不参与结果。multiple 或 size > 1 时保留原生 select，不开启搜索。
 
-搜索模式用输入框和原生 Popover 展示列表，原生 select 仍负责值、name、FormData、required、表单关联和重置；ref 仍指向 select，调用 ref.focus() 会聚焦可见输入框。`onChange(event)` 仅在选择变化时触发，event.target / currentTarget 是 select。输入查询不会修改已选值，不支持提交任意文本。ArrowUp / ArrowDown 移动候选，Enter 选择且不提交外层表单；Escape、Tab、失焦或外部点击取消查询并恢复已选文字。中文输入法确认不会提前选择。
+两种 Popover 模式都由原生 select 负责值、name、FormData、required、表单关联和重置。调用 ref.focus() 会聚焦可见触发器。`onChange(event)` 仅在选择变化时触发，event.target / currentTarget 是 select。输入查询不会修改已选值，不支持提交任意文本。ArrowUp / ArrowDown 移动候选，Enter 选择且不提交外层表单；Escape、Tab、失焦或外部点击取消查询并恢复已选文字。中文输入法确认不会提前选择。
 
 搜索模式下，className / style 属于外层容器，id、autoFocus、tabIndex、aria-label、aria-labelledby、aria-describedby、aria-invalid 属于可见输入框；其他原生属性和事件仍属于内部 select。用 Field 的 htmlFor 对齐 id，或提供 aria-label。输入框可选择和复制文字，浮层继承所属 Provider 的主题，在 Dialog 内也可以使用。
 
@@ -958,7 +966,7 @@ export function ProjectSlides() {
 ```tsx example=settings-form
 import { type FormEvent, useId, useState } from 'react'
 
-import { Button, CheckBox, ComboBox, Field, GroupBox, NumberBox, TextArea, TextBox } from '@a1knla/cakeui'
+import { Button, CheckBox, ComboBox, DatePicker, Field, GroupBox, NumberBox, TextArea, TextBox } from '@a1knla/cakeui'
 
 export function SettingsForm() {
   const id = useId()
@@ -1004,6 +1012,9 @@ export function SettingsForm() {
             企业策略
           </option>
         </ComboBox>
+      </Field>
+      <Field htmlFor={id + '-start'} label="同步起始日期">
+        <DatePicker id={id + '-start'} name="startDate" min="2024-01-01" />
       </Field>
       <Field htmlFor={id + '-limit'} label="最大保留数">
         <NumberBox id={id + '-limit'} name="limit" min={1} max={1000} step={1} defaultValue={100} />
@@ -1444,23 +1455,23 @@ prefers-reduced-motion: reduce 将三个时长变量设为 0，并关闭 Spinner
 
 集成时逐项考虑：原生标签关系、图标按钮名称、禁用状态、键盘路径、当前焦点、页面缩放 / 窄视口、深色模式、减少动态效果、需要复制的内容。组件提供基础语义，但不会自动为业务内容补全名字、翻译英文标签或建立数据关系。
 
-| 现象                    | 优先检查                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| 组件没有样式            | 是否导入 @a1knla/cakeui/style.css，是否安装本仓库打包产物，构建器是否允许 CSS import |
-| 配色不是预期            | Provider 默认 blue/system；无 Provider 为 blue/light；Gallery 有独立本地持久化       |
-| 无法选择正文            | 根节点默认 user-select:none；给要复制的业务区域显式 user-select:text                 |
-| 输入有两个边框          | 应用 reset / 全局 input 样式叠加了 border 或 outline；检查最终 computed style        |
-| ComboBox 仍为系统下拉   | 浏览器对 base-select / picker 的支持；多选或 size 路径；是否直接传 option            |
-| 输入无法编辑或重置      | 受控 value 没有在 onChange 更新，或 reset 只重置 DOM 未重置状态                      |
-| Field 文字点击不聚焦    | htmlFor 与输入 id 是否一致；复合控件 id 是否落到真实输入上                           |
-| Tabs 没有内容           | 初始 value 为空、不匹配、被禁用，或外部 CSS 覆盖 hidden                              |
-| MenuItem 点击后不关闭   | onClick 是否 preventDefault；是否在 ContextMenu.menu 的作用域内                      |
-| 右键松开执行了意外动作  | 以松开实际光标坐标为准，不以焦点为准；不要让业务动作绑定两套事件                     |
-| Dialog 请求关闭却仍打开 | onOpenChange 是否更新受控 open，或应用校验是否刻意阻止关闭                           |
-| 提示不能通过键盘打开    | HoverTips 的 child 是否可聚焦且透传 aria-describedby；是否为 disabled 控件           |
-| Toast 新内容很快消失    | 仅替换 children 不重置计时；新通知使用新 key 或重新开启                              |
-| 日志不再自动滚到底      | 用户已经上翻，距离底部不少于 24px；follow 不负责无条件抢回滚动                       |
-| 构建报告导出不存在      | 对照 src/index.ts 和 Props 附录；不要按其他 UI 库命名猜测                            |
+| 现象                    | 优先检查                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| 组件没有样式            | 是否导入 @a1knla/cakeui/style.css，是否安装本仓库打包产物，构建器是否允许 CSS import      |
+| 配色不是预期            | Provider 默认 blue/system；无 Provider 为 blue/light；Gallery 有独立本地持久化            |
+| 无法选择正文            | 根节点默认 user-select:none；给要复制的业务区域显式 user-select:text                      |
+| 输入有两个边框          | 应用 reset / 全局 input 样式叠加了 border 或 outline；检查最终 computed style             |
+| ComboBox 仍为系统下拉   | 检查 multiple、size 和浏览器的 Popover 支持，以及构建后是否保留 picker 的 appearance 规则 |
+| 输入无法编辑或重置      | 受控 value 没有在 onChange 更新，或 reset 只重置 DOM 未重置状态                           |
+| Field 文字点击不聚焦    | htmlFor 与输入 id 是否一致；复合控件 id 是否落到真实输入上                                |
+| Tabs 没有内容           | 初始 value 为空、不匹配、被禁用，或外部 CSS 覆盖 hidden                                   |
+| MenuItem 点击后不关闭   | onClick 是否 preventDefault；是否在 ContextMenu.menu 的作用域内                           |
+| 右键松开执行了意外动作  | 以松开实际光标坐标为准，不以焦点为准；不要让业务动作绑定两套事件                          |
+| Dialog 请求关闭却仍打开 | onOpenChange 是否更新受控 open，或应用校验是否刻意阻止关闭                                |
+| 提示不能通过键盘打开    | HoverTips 的 child 是否可聚焦且透传 aria-describedby；是否为 disabled 控件                |
+| Toast 新内容很快消失    | 仅替换 children 不重置计时；新通知使用新 key 或重新开启                                   |
+| 日志不再自动滚到底      | 用户已经上翻，距离底部不少于 24px；follow 不负责无条件抢回滚动                            |
+| 构建报告导出不存在      | 对照 src/index.ts 和 Props 附录；不要按其他 UI 库命名猜测                                 |
 
 目前不提供日期日历组件、树、富文本编辑器、多级菜单、拖拽系统、虚拟列表、Drawer 或 SidePanel。需要这些功能时先说明应用需求，再决定组合原生能力或增加独立实现，不伪造现有导出。
 
@@ -1543,14 +1554,14 @@ Gallery 构建会检查文档一致性，再将 public 中两个文件复制到 
 ## 附录 A. 当前构建身份与公开导出
 
 - 包名：@a1knla/cakeui
-- 版本：0.7.0
+- 版本：0.7.1
 - 署名：hatsune-miku
 - React peer：>=19.0.0；React DOM peer：>=19.0.0
-- 公开组件：71 个；下列分组分别与两个公开入口一致。
-- 文档 / package.json / src 内容指纹（SHA-256）：b37d982b96462ce0bc50558f3de21c98c7ff28fa106be2dca10b86589b9f5909
+- 公开组件：72 个；下列分组分别与两个公开入口一致。
+- 文档 / package.json / src 内容指纹（SHA-256）：e3c1a68f1f0bbda4441147b3ee681e91c1f1e13384d5f5458818c301584b0921
 - 本文为生成结果，请修改 docs/ai.md 或相应源码后运行 npm run docs:build。
 
-- src/index.ts（51 个）：Accordion, AccordionItem, Alert, Avatar, Badge, Breadcrumb, BreadcrumbItem, Button, CakeProvider, Card, CheckBox, ComboBox, ContextMenu, Dialog, Dot, Field, Form, FormSection, GroupBox, HoverTips, ListItem, ListView, LogEntry, LogView, MenuItem, MenuSeparator, NumberBox, Pagination, ProgressBar, RadioButton, Separator, Skeleton, Slider, Spinner, Switch, Tab, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TabList, TabPanel, Tabs, Tag, TextArea, TextBox, ThemeSettings, Toast, WhatsThis
+- src/index.ts（52 个）：Accordion, AccordionItem, Alert, Avatar, Badge, Breadcrumb, BreadcrumbItem, Button, CakeProvider, Card, CheckBox, ComboBox, ContextMenu, DatePicker, Dialog, Dot, Field, Form, FormSection, GroupBox, HoverTips, ListItem, ListView, LogEntry, LogView, MenuItem, MenuSeparator, NumberBox, Pagination, ProgressBar, RadioButton, Separator, Skeleton, Slider, Spinner, Switch, Tab, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TabList, TabPanel, Tabs, Tag, TextArea, TextBox, ThemeSettings, Toast, WhatsThis
 - src/presentation/index.ts（20 个）：SlideDeck, SlideNavigator, SlideTree, SlideTreeItem, SlidePlaybackMenu, SlideSubmenu, Slide, SlideHeader, SlideTitle, SlideText, SlideFooter, SlideColumns, SlidePanel, SlideList, SlideListItem, SlideStat, SlideFigure, SlideImage, SlideQuote, SlideCode
 - src/theme/index.ts：normalizeThemeColor, themeContrast, themePresets, resolveThemePreset, textRoles, validateThemeConfig, createThemeConfig, resolveThemeOptions, updateThemeConfig, resetThemeScheme, serializeThemeConfig, migrateThemeConfig, generateTheme, applyTheme, createThemeStorage；独立配置、计算与作用域接口。
 
@@ -1632,6 +1643,16 @@ export interface ContextMenuProps extends ComponentPropsWithoutRef<'div'> {
   menu: ReactNode
   menuLabel: string
   interactive?: boolean
+}
+
+export interface DatePickerProps extends Omit<
+  ComponentPropsWithRef<'input'>,
+  'type' | 'value' | 'defaultValue' | 'min' | 'max' | 'step'
+> {
+  value?: string
+  defaultValue?: string
+  min?: string
+  max?: string
 }
 
 export interface DialogProps extends Omit<ComponentPropsWithoutRef<'dialog'>, 'open' | 'title'> {

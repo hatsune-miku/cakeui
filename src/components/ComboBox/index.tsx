@@ -1,6 +1,14 @@
-import { Children, type ComponentPropsWithRef, Fragment, type ReactNode, cloneElement, isValidElement } from 'react'
+import {
+  Children,
+  type ComponentPropsWithRef,
+  Fragment,
+  type ReactNode,
+  cloneElement,
+  isValidElement,
+  useSyncExternalStore,
+} from 'react'
 
-import { SearchableComboBox } from './components/SearchableComboBox'
+import { ComboBoxPicker } from './components/ComboBoxPicker'
 
 import { cx } from '../../utils'
 
@@ -23,7 +31,18 @@ function styleOptions(children: ReactNode): ReactNode {
     return child
   })
 }
-/** Native select by default, with optional searchable single selection and the same form value. */
+// Browser capabilities are static. Hydration starts with the same native select as SSR.
+function subscribe() {
+  return () => {}
+}
+function needsPicker() {
+  return (
+    typeof HTMLElement.prototype.showPopover === 'function' &&
+    typeof globalThis.CSS?.supports === 'function' &&
+    !(CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))
+  )
+}
+
 export function ComboBox({
   searchable = false,
   searchPlaceholder,
@@ -32,11 +51,18 @@ export function ComboBox({
   children,
   ...props
 }: ComboBoxProps) {
-  if (searchable && !props.multiple && (props.size === undefined || props.size <= 1)) {
+  const fallback = useSyncExternalStore(subscribe, needsPicker, () => false)
+  if ((searchable || fallback) && !props.multiple && (props.size === undefined || props.size <= 1)) {
     return (
-      <SearchableComboBox {...props} className={className} searchPlaceholder={searchPlaceholder} emptyText={emptyText}>
+      <ComboBoxPicker
+        {...props}
+        className={className}
+        searchable={searchable}
+        searchPlaceholder={searchPlaceholder}
+        emptyText={emptyText}
+      >
         {styleOptions(children)}
-      </SearchableComboBox>
+      </ComboBoxPicker>
     )
   }
 

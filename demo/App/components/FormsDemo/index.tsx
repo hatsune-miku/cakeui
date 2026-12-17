@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { ComboBox, Field, Form, FormSection, NumberBox, TextArea, TextBox } from '../../../../src'
+import { ComboBox, DatePicker, Field, Form, FormSection, NumberBox, TextArea, TextBox } from '../../../../src'
 import { Section } from '../Section'
 
 export function FormsDemo() {
@@ -9,9 +9,9 @@ export function FormsDemo() {
     <Section
       id="forms"
       title="输入与选择"
-      subtitle="TextBox · ComboBox · NumberBox · TextArea"
+      subtitle="TextBox · ComboBox · DatePicker · NumberBox · TextArea"
       code={
-        '<Field label="名称" htmlFor="name">\n  <TextBox id="name" name="name" defaultValue="工作空间" />\n</Field>\n<ComboBox aria-label="同步频率" defaultValue="auto">\n  <option value="auto">自动同步</option>\n  <option value="manual">手动同步</option>\n</ComboBox>'
+        '<Field label="名称" htmlFor="name">\n  <TextBox id="name" name="name" defaultValue="工作空间" />\n</Field>\n<ComboBox aria-label="同步频率" defaultValue="auto">\n  <option value="auto">自动同步</option>\n  <option value="manual">手动同步</option>\n</ComboBox>\n<DatePicker aria-label="同步起始日期" name="startDate" />'
       }
     >
       <Form aria-label="工作空间设置" onSubmit={(event) => event.preventDefault()}>
@@ -30,6 +30,9 @@ export function FormsDemo() {
               <option value="manual">手动同步</option>
               <option value="wifi">仅 Wi-Fi</option>
             </ComboBox>
+          </Field>
+          <Field label="同步起始日期" htmlFor="sync-start">
+            <DatePicker id="sync-start" name="startDate" />
           </Field>
           <Field label="保留版本" htmlFor="versions">
             <NumberBox id="versions" min={1} max={99} defaultValue={10} />

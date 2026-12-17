@@ -1,8 +1,9 @@
 @use '../../styles/mixins' as *;
-@use './components/SearchableComboBox/index';
+@use './components/ComboBoxPicker/index';
 .cake-combobox {
   @include input;
   cursor: pointer;
+  appearance: base-select;
   &:not([multiple]):is(:not([size]), [size='1'], [size='0']) {
     align-items: center;
     padding-inline-end: 14px;
@@ -10,11 +11,10 @@
   user-select: none;
   -webkit-user-select: none;
 
-  &,
+  // Lightning CSS drops the picker from a selector list shared with the trigger.
   &::picker(select) {
     appearance: base-select;
   }
-
   &::picker(select) {
     @include popup;
     margin-block: 6px;

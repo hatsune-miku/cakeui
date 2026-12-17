@@ -6,19 +6,21 @@ test('form sections, labels and controls share both edges on a touch viewport', 
     await page.goto('/?page=components')
     const form = page.getByRole('form', { name: '工作空间设置' })
     const section = form.getByRole('region', { name: '同步设置' })
-    const aligned = section.locator('.cake-form-section-title, .cake-field-label, .cake-combobox, .cake-numberbox')
+    const aligned = section.locator(
+      '.cake-form-section-title, .cake-field-label, .cake-combobox, .cake-datepicker-trigger, .cake-numberbox'
+    )
     const bounds = await aligned.evaluateAll((nodes) =>
       nodes.map((node) => {
         const { left, right } = node.getBoundingClientRect()
         return [left, right]
       })
     )
-    expect(bounds).toHaveLength(5)
+    expect(bounds).toHaveLength(7)
     for (const edges of bounds) expect(edges).toEqual(bounds[0])
     const inputs = form.locator(
-      '.cake-textbox, .cake-combobox, .cake-numberbox, .cake-textarea, .cake-combobox-search-input'
+      '.cake-textbox, .cake-combobox, .cake-numberbox, .cake-textarea, .cake-combobox-search-input, .cake-datepicker-trigger'
     )
-    expect(await inputs.count()).toBe(5)
+    expect(await inputs.count()).toBe(6)
     for (const input of await inputs.all()) {
       expect(await input.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)
     }

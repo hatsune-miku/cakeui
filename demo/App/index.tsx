@@ -214,7 +214,7 @@ export function App() {
     {
       id: 'forms',
       category: 'input',
-      search: '输入 表单 TextBox TextArea NumberBox ComboBox Field',
+      search: '输入 表单 日期 日历 TextBox TextArea NumberBox ComboBox DatePicker Field',
       content: <FormsDemo />,
     },
     {

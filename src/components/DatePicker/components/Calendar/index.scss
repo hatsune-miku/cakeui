@@ -1,0 +1,102 @@
+@use '../../../../styles/mixins' as *;
+
+.cake-calendar {
+  @include popup;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 10px;
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+  &:popover-open {
+    animation: cake-tip-enter var(--cake-fast) var(--cake-ease);
+  }
+
+  .cake-calendar-header,
+  .cake-calendar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cake-calendar-month {
+    flex: 1;
+    text-align: center;
+    font-weight: 600;
+  }
+  .cake-calendar-grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-block: 6px;
+    font: inherit;
+  }
+  .cake-calendar-weekday {
+    height: 28px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--cake-muted);
+    text-align: center;
+  }
+  .cake-calendar-cell {
+    padding: 1px;
+    text-align: center;
+  }
+  .cake-calendar-nav,
+  .cake-calendar-day,
+  .cake-calendar-action {
+    @include focus;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--cake-radius-item);
+    background: transparent;
+    min-height: 34px;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      background: var(--cake-item-hover);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    @media (pointer: coarse) {
+      min-height: 40px;
+    }
+  }
+  .cake-calendar-nav {
+    width: 32px;
+    color: var(--cake-muted);
+    .cake-calendar-chevron + .cake-calendar-chevron {
+      margin-inline-start: -6px;
+    }
+  }
+  .cake-calendar-day {
+    width: 100%;
+    &[data-adjacent] {
+      color: var(--cake-muted);
+    }
+    &[aria-current='date'] {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  .cake-calendar-cell[aria-selected='true'] .cake-calendar-day {
+    background: var(--cake-accent-fill);
+    color: var(--cake-on-accent);
+    --cake-focus-color: var(--cake-on-accent);
+    font-weight: 600;
+  }
+  .cake-calendar-footer {
+    border-top: 1px solid var(--cake-line);
+    padding-top: 6px;
+  }
+  .cake-calendar-action {
+    padding-inline: 10px;
+    color: var(--cake-accent-ink);
+    font-size: 13px;
+  }
+}

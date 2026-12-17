@@ -1,6 +1,45 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+test('select-only fallback reuses the popover without an editable input and preserves the native form', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS)
+    CSS.supports = (property, value?: string) => {
+      if (property === 'appearance' && value === 'base-select') return false
+      return value === undefined ? supports(property) : supports(property, value)
+    }
+  })
+  await page.goto('/tests/browser/fixtures/combobox/')
+  await page.getByRole('button', { name: 'Schedule' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Schedule' })
+  const trigger = dialog.getByRole('combobox', { name: 'Frequency' })
+  await expect(trigger).toHaveText('Daily')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await trigger.press('Space')
+  const list = dialog.getByRole('listbox')
+  await expect(list.getByRole('option')).toHaveCount(3)
+  await expect(list.getByRole('option', { name: /Weekly/ })).toBeDisabled()
+  await expect(dialog.locator('.cake-combobox-search-input')).toHaveCount(0)
+  await trigger.press('ArrowDown')
+  await trigger.press('Enter')
+  await expect(trigger).toHaveText('Monthly')
+  await expect(dialog.getByLabel('Last change')).toHaveText('SELECT/frequency/monthly')
+  await trigger.click()
+  await trigger.press('Home')
+  await trigger.press('Escape')
+  await expect(dialog).toBeVisible()
+  await expect(trigger).toHaveText('Monthly')
+  await dialog.getByRole('button', { name: 'Reset' }).click()
+  await expect(trigger).toHaveText('Daily')
+  await trigger.click()
+  await list.getByRole('option', { name: 'Monthly' }).click()
+  expect(await dialog.locator('form').evaluate((form) => new FormData(form as HTMLFormElement).get('frequency'))).toBe(
+    'monthly'
+  )
+})
+
 for (const mode of ['light', 'dark']) {
   test(`searchable picker filters and selects in ${mode} mode`, async ({ page }) => {
     await page.goto('/')

@@ -55,7 +55,7 @@
   padding: var(--cake-input-padding);
   user-select: text;
   -webkit-user-select: text;
-  @media (any-pointer: coarse) {
+  @media (pointer: coarse) {
     font-size: max(1em, 16px);
   }
   &:hover:not(:disabled) {

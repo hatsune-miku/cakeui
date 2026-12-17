@@ -7,6 +7,39 @@
   box-sizing: border-box;
   min-width: 0;
 
+  &[data-select-only] {
+    display: contents;
+  }
+
+  .cake-combobox-error {
+    font-size: 12px;
+    color: var(--cake-danger);
+  }
+
+  .cake-combobox-trigger {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    text-align: start;
+    appearance: none;
+
+    .cake-combobox-value {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    &::after {
+      @include picker-arrow;
+      content: '';
+      flex: none;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    &[aria-expanded='true']::after {
+      transform: translateY(2px) rotate(225deg);
+    }
+  }
+
   .cake-combobox-native {
     position: absolute;
     width: 1px;
