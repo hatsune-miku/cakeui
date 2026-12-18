@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem, Card, Separator, Tag } from '../../../../src'
+import { Accordion, AccordionItem, Avatar, Card, Group, Separator, Tag } from '../../../../src'
 import { Section } from '../Section'
 
 export function DetailsDemo() {
@@ -6,18 +6,34 @@ export function DetailsDemo() {
     <Section
       id="details"
       title="容器与折叠"
-      subtitle="Card · Accordion · Separator"
-      code={
-        '<Card>\n  <strong>工作空间</strong>\n  <Separator />\n  <Accordion>\n    <AccordionItem title="高级设置">设置内容</AccordionItem>\n  </Accordion>\n</Card>'
-      }
+      subtitle="Group · Avatar · Card · Accordion · Separator"
+      code={`<>
+  <Group aria-label="工作空间">
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <Avatar name="Lin" shape="circle" aria-hidden="true" />
+      Lin 的工作空间
+    </div>
+  </Group>
+  <Card>
+    <strong>常见问题</strong>
+    <Separator />
+    <Accordion>
+      <AccordionItem title="样式与主题">引入 @a1knla/cakeui/style.css。</AccordionItem>
+    </Accordion>
+  </Card>
+</>`}
     >
-      <Card className="demo-details-card">
-        <div className="demo-between">
-          <span className="demo-inline">
-            工作空间<Tag tone="accent">个人</Tag>
-          </span>
-          <span className="demo-footnote">最近更新 · 今天</span>
+      <Group aria-label="工作空间">
+        <div className="demo-row">
+          <Avatar name="Lin" shape="circle" aria-hidden="true" />
+          <div className="demo-grow">
+            Lin 的工作空间<span className="demo-secondary-line">最近更新 · 今天</span>
+          </div>
+          <Tag tone="accent">个人</Tag>
         </div>
+      </Group>
+      <Card className="demo-details-card">
+        <strong>常见问题</strong>
         <Separator />
         <Accordion>
           <AccordionItem title="样式与主题" name="guide" open>

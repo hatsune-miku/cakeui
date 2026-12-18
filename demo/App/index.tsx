@@ -238,14 +238,14 @@ export function App() {
     {
       id: 'data',
       category: 'data',
-      search: '列表 表格 Table TableHead TableBody TableRow TableHeader TableCell ListView ListItem Avatar Dot',
+      search: '列表 表格 头像 Table TableHead TableBody TableRow TableHeader TableCell ListView ListItem Avatar Dot',
       content: <DataDemo />,
     },
     { id: 'logs', category: 'data', search: '日志 LogView LogEntry', content: <LogsDemo /> },
     {
       id: 'details',
       category: 'basic',
-      search: '容器 折叠 Card Accordion AccordionItem Separator',
+      search: '容器 分组 细边框 透明 圆形头像 折叠 Group Avatar circle Card Accordion AccordionItem Separator',
       content: <DetailsDemo />,
     },
   ]

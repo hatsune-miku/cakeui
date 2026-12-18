@@ -67,6 +67,7 @@ const browserScript = readFileSync(resolve(consumer, 'node_modules/@a1knla/cakeu
 const browserGlobal = runInNewContext(browserScript + '\nCakeUI', { console }, { timeout: 5000 })
 assert.equal(typeof browserGlobal.Button, 'function')
 assert.equal(typeof browserGlobal.DatePicker, 'function')
+assert.equal(typeof browserGlobal.Group, 'function')
 assert.equal(typeof browserGlobal.ThemeSettings, 'function')
 assert.equal(typeof browserGlobal.theme.generateTheme, 'function')
 assert.equal(browserGlobal.theme.themePresets.length, 6)
@@ -143,13 +144,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import * as ui from '@a1knla/cakeui'
 import { createThemeConfig, generateTheme } from '@a1knla/cakeui/theme'
 import assert from 'node:assert/strict'
-assert.equal(Object.keys(ui).length, 52)
+assert.equal(Object.keys(ui).length, 53)
+assert.match(renderToStaticMarkup(createElement(ui.Group, null, createElement(ui.Avatar, { name: 'Lin', shape: 'circle' }))), /role="group".*data-shape="circle"/)
 assert.match(renderToStaticMarkup(createElement(ui.DatePicker, { name: 'start', defaultValue: '2024-02-29' })), /type="date".*value="2024-02-29"/)
 assert.match(renderToStaticMarkup(createElement(ui.Form, { noWrap: true }, createElement(ui.FormSection, { title: 'Settings' }))), /<form.*data-no-wrap="true".*<section.*Settings/)
 assert.equal(generateTheme(createThemeConfig({ scheme: 'custom', customColor: '#fff' })).contrastIssues.length, 0)
 assert.match(renderToStaticMarkup(createElement(ui.CakeProvider, { accentColor: '#70569b' }, createElement(ui.ThemeSettings))), /--cake-config-dark-primary/)
 assert.match(renderToStaticMarkup(createElement(ui.Button, { variant: 'primary' }, 'Save')), /cake-button/)
-console.log('All 52 packed exports and the theme entry load; server rendering works.')
+console.log('All 53 packed exports and the theme entry load; server rendering works.')
 `
 )
 execFileSync(process.execPath, [resolve(consumer, 'ssr.mjs')], { cwd: consumer, stdio: 'inherit' })

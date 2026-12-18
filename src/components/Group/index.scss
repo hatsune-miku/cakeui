@@ -1,0 +1,11 @@
+.cake-group {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cake-card-gap);
+  min-width: 0;
+  padding: var(--cake-card-gap);
+  border: 1px solid var(--cake-line);
+  border-radius: var(--cake-radius-medium);
+  background: transparent;
+}

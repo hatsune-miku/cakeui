@@ -116,7 +116,7 @@ ESM 构建提供 TypeScript 声明，JS 支持 tree-shaking，React / React DOM 
 
 JS 为单个普通脚本，不需要 type=module、import map、另引 React、npm 安装或本地打包。CSS 需单独加载；JS 不自动注入样式。稳定版发布后更新默认地址；`releases/<版本>/cakeui.min.js` 与同目录 CSS 固定版本且不覆盖，预发布版可通过 `next/` 或固定版本路径访问。只使用实际已发布且存在的版本目录，当前预览没有对应的 npm 正式版本目录。
 
-全局对象为 `window.CakeUI`（经典脚本内也可直接用 CakeUI）：基础 52 个组件位于 CakeUI.Button 等顶层；幻灯片 20 个组件位于 CakeUI.presentation；主题计算与配置函数位于 CakeUI.theme；React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX；希望写 JSX 时预先编译，不要求运行时 Babel。
+全局对象为 `window.CakeUI`，经典脚本内也可直接用 CakeUI。53 个基础组件位于 CakeUI.Button 等顶层，20 个幻灯片组件位于 CakeUI.presentation，主题计算与配置函数位于 CakeUI.theme。React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX，希望写 JSX 时预先编译，不要求运行时 Babel。
 
 #### CDN：基础组件
 
@@ -340,6 +340,29 @@ export function ThemedApp() {
 
 原生 div。`padding='medium'`，可取 none / small / medium / large。只提供表面、圆角、间距；两种密度默认均无边框和阴影，依靠表面与页面的底色差异分区。不自带 header / footer / title / selectable / onSelect 等接口。按业务需要放普通元素，不将有点击事件的 div 当作天然可键盘操作的按钮。
 
+### Group
+
+通用分组容器，渲染为 `<div role="group">`。背景透明，继承外层文字颜色，使用 1px 的 `--cake-line` 实线和 `--cake-radius-medium` 圆角。子元素纵向排列，内边距和间距随密度变化。支持原生 div 属性，ref 指向 HTMLDivElement。
+
+可用 `aria-label` 命名分组，已有可见标题时用 `aria-labelledby` 关联。需要带底色的卡片时用 Card，需要 legend 和整组禁用时用 GroupBox。
+
+```tsx example=member-group
+import { Avatar, Group } from '@a1knla/cakeui'
+
+export function Members() {
+  return (
+    <Group aria-label="空间成员">
+      {['Lin', 'Yu'].map((name) => (
+        <div key={name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Avatar name={name} shape="circle" aria-hidden="true" />
+          {name}
+        </div>
+      ))}
+    </Group>
+  )
+}
+```
+
 ### Separator
 
 原生 hr，无扩展属性，默认水平分隔。没有 orientation 属性；垂直分隔需要应用自己的样式与语义。
@@ -507,7 +530,9 @@ export function SettingsForm() {
 
 ### Avatar
 
-原生 span，必填 name，可选 src、`size='medium'`、children。外层默认 role='img'、aria-label=name。图片 alt 为空，由外层提供名称。图片失败后显示 children，否则显示 trim 后名称前两个字符转大写。失败源按 src 记忆，更换 src 可以加载新图；没有上传、裁剪或在线状态逻辑。ref 指向 span，不能当作内部 img ref。
+原生 span，必填 name，可选 src、`size='medium'`、`shape='rounded'`、children。默认显示圆角方形，设置 `shape="circle"` 显示圆形。三种尺寸均支持两种形状，图片和占位内容共用相同的外轮廓。
+
+外层默认 role='img'、aria-label=name，图片 alt 为空。未提供图片或加载失败时优先显示 children，未传 children 时取去除首尾空格后的名称前两个字符并转为大写。更换 src 可以加载新图。ref 指向外层 span。
 
 ### Dot
 

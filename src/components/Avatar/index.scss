@@ -11,6 +11,9 @@
   background: var(--cake-accent-soft);
   font-size: 12px;
   font-weight: 600;
+  &[data-shape='circle'] {
+    border-radius: 50%;
+  }
   &[data-size='small'] {
     width: 28px;
     height: 28px;

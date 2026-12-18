@@ -3,6 +3,21 @@ import { type Locator, expect, test } from '@playwright/test'
 
 import { themeContrast } from '../../src/theme'
 
+test('the workspace group has a transparent surface and a circular avatar in both modes', async ({ page }) => {
+  await page.goto('/')
+  const group = page.getByRole('group', { name: '工作空间', exact: true })
+  const avatar = group.locator('.cake-avatar')
+  for (const mode of ['light', 'dark']) {
+    if (mode === 'dark') await page.getByRole('button', { name: '切换深色模式' }).click()
+    await expect(page.locator('.demo-app')).toHaveAttribute('data-mode', mode)
+    await expect(group).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(group).toHaveCSS('border-top-width', '1px')
+    await expect(group).toHaveCSS('border-top-style', 'solid')
+    await expect(avatar).toHaveCSS('border-radius', '50%')
+    await expect(avatar).toHaveCSS('overflow', 'hidden')
+  }
+})
+
 test('themes, search, code samples and task composition work', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))

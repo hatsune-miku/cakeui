@@ -7,10 +7,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import {
+  Avatar,
   Button,
   CakeProvider,
   CheckBox,
   ComboBox,
+  Group,
   LogEntry,
   LogView,
   NumberBox,
@@ -36,6 +38,24 @@ import {
 afterEach(() => vi.useRealTimers())
 
 describe('native contracts', () => {
+  it('keeps the avatar shape on image failure and forwards native group attributes', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <Group ref={ref} aria-label="Team" className="team">
+        <Avatar name="Lin" shape="circle" src="/lin.jpg" />
+        <Avatar name="Yu" />
+      </Group>
+    )
+    expect(ref.current).toBe(screen.getByRole('group', { name: 'Team' }))
+    expect(ref.current).toHaveClass('cake-group', 'team')
+    const avatar = screen.getByRole('img', { name: 'Lin' })
+    expect(avatar).not.toHaveAttribute('shape')
+    fireEvent.error(avatar.querySelector('img')!)
+    expect(avatar).toHaveTextContent('LI')
+    expect(avatar).toHaveAttribute('data-shape', 'circle')
+    expect(screen.getByRole('img', { name: 'Yu' })).toHaveAttribute('data-shape', 'rounded')
+  })
+
   it('preserves refs, native form values, validation, and user classes', async () => {
     const ref = createRef<HTMLInputElement>()
     const user = userEvent.setup()
