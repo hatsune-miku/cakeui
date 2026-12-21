@@ -34,11 +34,13 @@ interface Recipe {
   /** Strong fill deep enough for white text, so the primary button never pairs a mid tone with black. */
   fill: ModePair
 }
-// The bean paste presets get hand-tuned neutrals: tinted text instead of one cool charcoal, and a green
-// preset no longer sits on the red bean canvas. Grape and custom keep the generic derivation.
+// These recipes hand-tune tinted neutrals and strong fills instead of using the generic derivation.
+// Flame takes its ice-pink canvas, plum ink and berry primary from the Firefox palette it records.
 const recipes: Partial<Record<ThemeConfig['scheme'], Recipe>> = {
   dousha: { canvas: ['#fff5f2', '#272123'], text: ['#2e2528', '#f6eff0'], fill: ['#9a6470', '#74525a'] },
   'dousha-classic': { canvas: ['#f4f6ee', '#202520'], text: ['#232a22', '#eef2ea'], fill: ['#5f7356', '#52654a'] },
+  // Firefox: #fcf2f3 page, #211014 ink, #ed566e highlight seed, #c52d4f strong berry fill.
+  flame: { canvas: ['#fcf2f3', '#211014'], text: ['#211014', '#fcf2f3'], fill: ['#c52d4f', '#c52d4f'] },
 }
 function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig['scheme']): Pairs {
   const dark = mode === 'dark'

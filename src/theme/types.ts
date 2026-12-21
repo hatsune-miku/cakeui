@@ -1,4 +1,4 @@
-export type ThemePreset = 'blue' | 'pink' | 'gold' | 'dousha' | 'dousha-classic' | 'grape'
+export type ThemePreset = 'blue' | 'pink' | 'gold' | 'dousha' | 'dousha-classic' | 'grape' | 'flame'
 export type ThemeScheme = ThemePreset | 'custom'
 export type ThemeMode = 'system' | 'light' | 'dark'
 export type ResolvedThemeMode = 'light' | 'dark'

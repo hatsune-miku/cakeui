@@ -24,7 +24,7 @@ CakeUI 使用 React、TypeScript 和 SCSS，组件保留原生 HTML 结构和事
 - `Button` 默认 `type="button"`，需要提交表单时明确使用 `type="submit"`。
 - 表格、列表、菜单、日志、标签页通过 JSX children 组合。没有 `columns`、`dataSource`、`items`、`renderItem` 或通用 `asChild` / `as` 属性。
 - 不导入 Drawer、SidePanel、Select、Input、Tooltip、Modal、Checkbox 等未导出的名称。实际名称分别是 `ComboBox`、`TextBox`、`HoverTips`、`Dialog`、`CheckBox`；本项目没有 Drawer 或侧边面板组件。
-- 默认配色为蓝；`theme` 支持 `blue` / `pink` / `gold` / `dousha` / `dousha-classic` / `grape`。单强调色使用 `accentColor` 或主题配置，不以配色名称表达组件用途。
+- 默认配色为蓝；`theme` 支持 `blue` / `pink` / `gold` / `dousha` / `dousha-classic` / `grape` / `flame`。单强调色使用 `accentColor` 或主题配置，不以配色名称表达组件用途。
 - 基础组件显式引入 `@a1knla/cakeui/style.css`；幻灯片组件显式引入 `@a1knla/cakeui/presentation/style.css`。无需 Tailwind、CSS-in-JS、全局通知服务、图标包或额外 Provider 服务。
 - 功能是否存在以当前源码和类型为准。不要将工作台的搜索、任务管理、主题持久化、图标或 Toast 调用函数当成库导出。
 
@@ -270,7 +270,7 @@ TextBox / TextArea / NumberBox、ComboBox 的搜索输入和 LogView 允许选�
 
 ### CakeProvider
 
-原生 div，ref 指向该 div。可选 `theme='blue'`、`mode='system'`、`density='comfortable'`。theme 为六种 ThemePreset；mode 为 light / dark / system；density 为 comfortable / compact。`accentColor?: string` 启用单色自定义，接受不透明 HEX / RGB；`foreground='auto'` 可取 auto / light / dark，控制全局语义文字与继承文字色的图标，不改变填充背景。`locale='en'` 可设 zh-CN，控制内置局部调整与组件菜单的文案。无效颜色抛出 TypeError，表单应先用 normalizeThemeColor 校验。
+原生 div，ref 指向该 div。可选 `theme='blue'`、`mode='system'`、`density='comfortable'`。theme 为七种 ThemePreset；mode 为 light / dark / system；density 为 comfortable / compact。`accentColor?: string` 启用单色自定义，接受不透明 HEX / RGB；`foreground='auto'` 可取 auto / light / dark，控制全局语义文字与继承文字色的图标，不改变填充背景。`locale='en'` 可设 zh-CN，控制内置局部调整与组件菜单的文案。无效颜色抛出 TypeError，表单应先用 normalizeThemeColor 校验。
 
 Provider 是可嵌套的 CSS 容器，产生实际 DOM，设置背景、文字色、字体、字号与行高。内部 context 为 ThemeSettings 提供已应用配置和临时预览，不创建全局服务或 body portal。嵌套 Provider 按自己的 Props 和默认值重新确定主题，不自动继承外层 Props。system 用 CSS 媒体查询响应系统明暗；SSR 同时输出两套变量，首屏不依赖客户端检测。不使用 Provider 时根变量默认蓝色浅色，不跟随系统变暗。
 
@@ -280,9 +280,9 @@ Provider 是可嵌套的 CSS 容器，产生实际 DOM，设置背景、文字�
 
 ### ThemeSettings
 
-必须放在 CakeProvider 内；输出一个原生 Button 入口、可选存储错误 status 和一个 Dialog，ref 指向入口按钮。透传 ButtonProps（除 onClick），children 默认 Theme；disabled / loading 状态不可打开。`labels?: Partial<ThemeSettingsLabels>` 覆盖入口、标题、分组、操作、错误和加载文案；内置预设名称为蓝、粉、金、豆沙、绿豆沙、葡萄。`onOpenChange?: (open: boolean) => void` 通知打开和关闭。
+必须放在 CakeProvider 内；输出一个原生 Button 入口、可选存储错误 status 和一个 Dialog，ref 指向入口按钮。透传 ButtonProps（除 onClick），children 默认 Theme；disabled / loading 状态不可打开。`labels?: Partial<ThemeSettingsLabels>` 覆盖入口、标题、分组、操作、错误和加载文案；内置预设名称为蓝、粉、金、豆沙、绿豆沙、葡萄、Flame。`onOpenChange?: (open: boolean) => void` 通知打开和关闭。
 
-弹窗的三个单选分组使用带 aria-labelledby 的 div role=radiogroup，内部保留原生 radio 与同名分组，避免系统 WebKit 在首次交互时重新计算 fieldset / legend 高度。弹窗包含六预设、自定义颜色选择器与 HEX / RGB 文本框、system / light / dark 背景、auto / light / dark 全局文字、普通按钮细边框、明暗阈值以及折叠的局部调整。细边框默认关闭，可用 `labels.buttonBorder` 自定义名称。“允许文本选中”默认关闭，对当前 Provider 的所有配色生效；`labels.allowTextSelection` 可覆盖其文案。模式、前景和细边框按方案分别记忆；切换预设不清除自定义颜色。每次打开从已应用配置建立草稿，修改立即在当前 Provider 预览。应用提交；取消、Esc、关闭按钮、遮罩和卸载撤销预览；恢复默认只重置当前方案，仍需应用才提交。无效输入显示错误，保留最后有效预览并禁用应用。打开聚焦当前方案，原生 radio 支持方向键，Dialog 约束 Tab 并在关闭时恢复入口焦点；弹窗高度固定为 min(640px, 100dvh - 48px)，切换配色、明暗和自定义颜色时尺寸与位置不变；空间不足时只有正文滚动，标题与底部操作始终可见。默认圆角 32px，继承可覆盖的 --cake-radius-dialog。
+弹窗的三个单选分组使用带 aria-labelledby 的 div role=radiogroup，内部保留原生 radio 与同名分组，避免系统 WebKit 在首次交互时重新计算 fieldset / legend 高度。弹窗包含七预设、自定义颜色选择器与 HEX / RGB 文本框、system / light / dark 背景、auto / light / dark 全局文字、普通按钮细边框、明暗阈值以及折叠的局部调整。细边框默认关闭，可用 `labels.buttonBorder` 自定义名称。“允许文本选中”默认关闭，对当前 Provider 的所有配色生效；`labels.allowTextSelection` 可覆盖其文案。模式、前景和细边框按方案分别记忆；切换预设不清除自定义颜色。每次打开从已应用配置建立草稿，修改立即在当前 Provider 预览。应用提交；取消、Esc、关闭按钮、遮罩和卸载撤销预览；恢复默认只重置当前方案，仍需应用才提交。无效输入显示错误，保留最后有效预览并禁用应用。打开聚焦当前方案，原生 radio 支持方向键，Dialog 约束 Tab 并在关闭时恢复入口焦点；弹窗高度固定为 min(640px, 100dvh - 48px)，切换配色、明暗和自定义颜色时尺寸与位置不变；空间不足时只有正文滚动，标题与底部操作始终可见。默认圆角 32px，继承可覆盖的 --cake-radius-dialog。
 
 `storage?: ThemeStorageAdapter` 可同步或异步，load 返回配置、JSON 字符串、旧配置或 null，save 接收规范化 ThemeConfig。挂载及 adapter 更换时读取并迁移；加载期间禁用入口，读取尚未完成而宿主已更换配置时忽略旧结果。只有应用调用 save；没有适配器就只在内存中使用。保存期间入口用 aria-disabled 阻止再次打开并保留焦点停靠，失败保留已应用效果并显示 status，文字由 labels.storageError 与原始错误信息组成；保存失败时附带重试按钮（labels.retry），重试只再次调用 save。通过 `onStorageError?: (error: unknown, operation: 'load' | 'save') => void` 通知原始错误。读取失败不改变当前配置。适配器应保持引用稳定，避免重复加载；建议同一 Provider 使用一个设置入口。
 
@@ -671,7 +671,7 @@ Gallery：`/?page=presentation`；独立示例：`/slides.html`，可接受 `the
 | onIndexChange                     | undefined                    | `(index: number) => void`，用户请求不同页时调用；受控模式需要应用回写                                               |
 | view                              | presentation                 | presentation 固定画布逐页播放；document 连续阅读                                                                    |
 | ratio                             | 16:9                         | `SlideRatio = '16:9' \| '4:3' \| '16:10'`，Slide 可单独覆盖                                                         |
-| theme / mode                      | blue / light                 | 六种 ThemePreset；light / dark / system，system 用 CSS 媒体查询                                                     |
+| theme / mode                      | blue / light                 | 七种 ThemePreset；light / dark / system，system 用 CSS 媒体查询                                                     |
 | config / accentColor / foreground | undefined / undefined / auto | ThemeConfig 优先；accentColor 启用单色；foreground 为 auto / light / dark                                           |
 | keyboard / controls               | true / true                  | 启用区域内快捷键 / 底部按钮；document 不启用翻页快捷键或按钮                                                        |
 | focusIndicator                    | outline                      | outline / none；只控制 deck 根节点焦点描边，不影响 tabIndex、ref.focus、键盘和文本选择；嵌入自有演示外壳时可设 none |
@@ -1358,7 +1358,7 @@ export function ActivityLog() {
 
 ## 6. 主题、变量与动效
 
-六种预设分别有 light / dark 变体，背景模式独立于配色。可以在同页使用多个 Provider，菜单与 Dialog 保留在所属 DOM 作用域中。全量变量与十二套预设的精确值见自动生成附录。
+七种预设分别有 light / dark 变体，背景模式独立于配色。可以在同页使用多个 Provider，菜单与 Dialog 保留在所属 DOM 作用域中。全量变量与十四套预设的精确值见自动生成附录。
 
 | 方案           | 参考色  | 特征                                   |
 | -------------- | ------- | -------------------------------------- |
@@ -1368,10 +1368,11 @@ export function ActivityLog() {
 | dousha         | #B37D87 | 暖粉基底、深豆沙主按钮配白字           |
 | dousha-classic | #ADC89E | 米绿基底、深绿主按钮配白字             |
 | grape          | #D6C8E5 | 柔和粉色基底、葡萄色强调               |
+| flame          | #ED566E | 冰粉基底、深莓墨字、莓红主按钮         |
 
 新配色与自定义颜色的 `--cake-hairline` 独立于控件 `--cake-line`：按当前卡片表面合成浅色 6% / 深色 5% 的前景色，供显式需要细线的业务布局使用；表面色对覆盖同样参与合成。Card 默认不绘制这条细线。控件边线、焦点环与文字色对保持各自语义。
 
-参考色是生成种子，不直接填满所有控件。新配色与单色推导生成不透明语义色对，覆盖页面、分层表面、输入、强调、柔和强调、选中、禁用和 hover / active；成功、警告、危险保留独立色相。每个色对的文字由配色自身设计：正文、辅助文字、状态色和柔和强调上的同色相深色字各有层次，强调填充上的深色字取种子色相的深色，而不是统一的冷黑。auto 保留这些文字；手动 light / dark 只决定明暗，配色中已是该明暗的文字原样保留，其余换成白色或背景色相的深色，因此辅助文字与正文的层次不会被抹平。所有背景、透明度、边线和背景模式保持不变。豆沙与绿豆沙使用手工调校的基底：带配色色相的正文色、较轻的控件边线，以及足够深、可承载白字的主按钮填充；浅色下悬停与按下逐级加深，深色下逐级提亮。绿豆沙使用自己的米绿底色，不再沿用红豆沙底色；两者浅色模式的状态底色基于白色调和，避免绿色与红豆沙底混成灰色。柔和强调与选中保持浅色底和同色相深色文字。葡萄与自定义颜色仍完全按种子推导。手动选择可能降低对比度，不会为了补偿而修改背景。
+参考色是生成种子，不直接填满所有控件。新配色与单色推导生成不透明语义色对，覆盖页面、分层表面、输入、强调、柔和强调、选中、禁用和 hover / active；成功、警告、危险保留独立色相。每个色对的文字由配色自身设计：正文、辅助文字、状态色和柔和强调上的同色相深色字各有层次，强调填充上的深色字取种子色相的深色，而不是统一的冷黑。auto 保留这些文字；手动 light / dark 只决定明暗，配色中已是该明暗的文字原样保留，其余换成白色或背景色相的深色，因此辅助文字与正文的层次不会被抹平。所有背景、透明度、边线和背景模式保持不变。豆沙、绿豆沙与 Flame 使用手工调校的基底：带配色色相的正文色、较轻的控件边线，以及足够深、可承载白字的主按钮填充；浅色下悬停与按下逐级加深，深色下逐级提亮。绿豆沙使用自己的米绿底色，不再沿用红豆沙底色；三者浅色模式的状态底色基于白色调和，避免状态色被特殊底色影响。柔和强调与选中保持浅色底和同色相深色文字。Flame 使用 Firefox 当前窗口取色的冰粉底 `#FCF2F3`、深莓墨字 `#211014`、亮粉强调种子 `#ED566E` 与莓红主按钮 `#C52D4F`；深色模式以 `#211014` 为底、`#FCF2F3` 为正文并继续使用莓红填充。葡萄与自定义颜色仍完全按种子推导。手动选择可能降低对比度，不会为了补偿而修改背景。
 
 #### 纯计算与配置 API
 
@@ -1379,7 +1380,7 @@ export function ActivityLog() {
 
 | API                                             | 行为                                                                                                                   |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| themePresets / resolveThemePreset(id)           | 只读六预设元数据；未知 id 抛错                                                                                         |
+| themePresets / resolveThemePreset(id)           | 只读七预设元数据；未知 id 抛错                                                                                         |
 | normalizeThemeColor(value)                      | #RGB / #RRGGBB（可省略 #）、逗号或空格分隔 RGB、百分比 RGB → 小写 #rrggbb；无效返回 null；拒绝 alpha、越界、混用百分比 |
 | createThemeConfig(input?)                       | 默认 blue、system、auto，自定义色默认 #cfe2f5；校验失败抛 TypeError                                                    |
 | validateThemeConfig(value)                      | 返回 valid 和规范化 config，或 errors；不修改输入                                                                      |
@@ -1415,7 +1416,7 @@ applyTheme 只管理自己写入的变量；update 用完整语义集合替换�
 
 旧 `theme` / `mode` 用法无需修改。migrateThemeConfig 接受裸预设字符串、JSON 字符串、无 version 的 `{ theme, mode }` 或 `{ scheme, mode, foreground, customColor }`、version=1 的同名字段及 `overrides[scheme].mode/foreground`，转为 version=2 的 options。null 表示初始默认值；未知方案、非法值、未来版本和损坏 JSON 抛错，调用者决定恢复默认或提示。只提取主题字段，不迁入顶栏、工具、登录或更新逻辑。Gallery 另按旧 themeChosen 标记迁移历史选择；通用迁移器不解释该业务标记。
 
-默认阈值 18、auto 下，生成器保留配色文字，不足 4.5:1 时只在原有明暗方向内加深或提亮。静止、悬停与按下等同一组状态共用一次明暗决定，文字不会在悬停时由深变浅。旧预设固定的强调填充若无法在原有明暗下达到 4.5:1，保持原样并以 legacy-palette 列在 contrastIssues 中；目前六个内置预设在 auto 下的全部色对都达到 4.5:1，没有此类例外。改变阈值时按每组静止背景决定明暗；改变阈值或显式选择浅色 / 深色时尊重用户决定，不再自动纠正，低对比度以 foreground-choice 列出。开关滑块与勾选标记属于图形，在强调填充上满足 3:1 时使用白色，否则使用填充自身的文字色，不随文字设置变化。校验针对明确色对，半透明叠层、图片、消费方 CSS 与整页无障碍仍需浏览器验证。焦点环独立计算。普通文字阈值见 [WCAG 对比度说明](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)。
+默认阈值 18、auto 下，生成器保留配色文字，不足 4.5:1 时只在原有明暗方向内加深或提亮。静止、悬停与按下等同一组状态共用一次明暗决定，文字不会在悬停时由深变浅。旧预设固定的强调填充若无法在原有明暗下达到 4.5:1，保持原样并以 legacy-palette 列在 contrastIssues 中；目前七个内置预设在 auto 下的全部色对都达到 4.5:1，没有此类例外。改变阈值时按每组静止背景决定明暗；改变阈值或显式选择浅色 / 深色时尊重用户决定，不再自动纠正，低对比度以 foreground-choice 列出。开关滑块与勾选标记属于图形，在强调填充上满足 3:1 时使用白色，否则使用填充自身的文字色，不随文字设置变化。校验针对明确色对，半透明叠层、图片、消费方 CSS 与整页无障碍仍需浏览器验证。焦点环独立计算。普通文字阈值见 [WCAG 对比度说明](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)。
 
 所有主题下 CheckBox / RadioButton 仍是原生 input，使用 CSS 绘制底色与配对的勾选标记，避免浏览器自行选择相反的图标色或在深色模式下显示浅色方块。forced-colors 恢复系统控件绘制。SlideDeck 的新主题反色页内面板使用不透明交互色对，避免叠加固定透明度后降低文字对比度。
 

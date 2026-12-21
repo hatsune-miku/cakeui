@@ -126,7 +126,7 @@ describe('theme colors and semantics', () => {
       }
   })
 
-  it('covers all six presets, both background modes and every foreground choice', () => {
+  it('covers all seven presets, both background modes and every foreground choice', () => {
     expect(themePresets.map((preset) => preset.id)).toEqual([
       'blue',
       'pink',
@@ -134,6 +134,7 @@ describe('theme colors and semantics', () => {
       'dousha',
       'dousha-classic',
       'grape',
+      'flame',
     ])
     for (const preset of themePresets)
       for (const mode of ['light', 'dark'] as const)
@@ -298,8 +299,24 @@ describe('theme colors and semantics', () => {
     expect(green).toBeGreaterThan(red)
   })
 
+  it('anchors Flame in the recorded Firefox palette in both modes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const flame = generateTheme(createThemeConfig({ scheme: 'flame', mode }))
+      expect(flame.contrastIssues).toEqual([])
+      expect(flame.pairs.canvas.background).toBe(mode === 'light' ? '#fcf2f3' : '#211014')
+      expect(flame.pairs.canvas.foreground).toBe(mode === 'light' ? '#211014' : '#fcf2f3')
+      expect(flame.pairs.accent).toEqual({ background: '#c52d4f', foreground: '#ffffff' })
+      expect(flame.variables['--cake-focus']).toBe('#ed566e')
+      const fills = (['accent', 'accentHover', 'accentActive'] as const).map((name) => flame.pairs[name].background)
+      expect(new Set(fills).size).toBe(3)
+      // The ice-pink page, plum ink and berry fill stay warm in both modes.
+      expect(flame.pairs.accentSoft.background).not.toBe(flame.pairs.surface.background)
+      expect(polarity(flame.pairs.accentSoft)).toBe(mode === 'light' ? 'dark' : 'light')
+    }
+  })
+
   it('keeps computed card edges quieter than control outlines in light and dark themes', () => {
-    for (const scheme of ['dousha', 'dousha-classic', 'grape', 'custom'] as const)
+    for (const scheme of ['dousha', 'dousha-classic', 'grape', 'flame', 'custom'] as const)
       for (const mode of ['light', 'dark'] as const)
         for (const customColor of ['#000000', '#ffffff', '#524396']) {
           const result = generateTheme(createThemeConfig({ scheme, mode, customColor }))

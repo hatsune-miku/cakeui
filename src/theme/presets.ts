@@ -8,6 +8,7 @@ export const themePresets: readonly Readonly<ThemePresetInfo>[] = Object.freeze(
     { id: 'dousha', name: '豆沙', reference: '#b37d87', foreground: 'auto' },
     { id: 'dousha-classic', name: '绿豆沙', reference: '#adc89e', foreground: 'light' },
     { id: 'grape', name: '葡萄', reference: '#d6c8e5', foreground: 'auto' },
+    { id: 'flame', name: 'Flame', reference: '#ed566e', foreground: 'auto' },
   ].map((preset) => Object.freeze(preset as ThemePresetInfo))
 )
 

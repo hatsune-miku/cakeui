@@ -13,6 +13,7 @@ test('preset and custom state colors match their foregrounds in the actual brows
     'dousha',
     'dousha-classic',
     'grape',
+    'flame',
     '#000000',
     '#ffffff',
     '#ff0000',
@@ -336,7 +337,7 @@ test('pointer focus restoration has no button ring and keyboard navigation resto
   await page.keyboard.press('Escape')
   await expect(entry).toBeFocused()
   await expect(entry).toHaveCSS('box-shadow', /inset/)
-  for (const preset of ['blue', 'pink', 'gold', 'dousha', 'dousha-classic', 'grape']) {
+  for (const preset of ['blue', 'pink', 'gold', 'dousha', 'dousha-classic', 'grape', 'flame']) {
     await page.getByLabel('Preset', { exact: true }).selectOption(preset)
     for (const mode of ['light', 'dark']) {
       await page.getByLabel('Mode', { exact: true }).selectOption(mode)
