@@ -2,8 +2,14 @@ import { type CSSProperties, type ComponentPropsWithRef, useEffect, useMemo, use
 
 import { trackFocusInput } from '../../focus'
 import { trackScrollbars } from '../../scrollbars'
-import { createThemeConfig, migrateThemeConfig, resolveThemeOptions, serializeThemeConfig } from '../../theme'
-import type { ThemeConfig, ThemeForeground, ThemePreset, ThemeStorageAdapter } from '../../theme'
+import {
+  createThemeConfig,
+  migrateThemeConfig,
+  resolveThemeOptions,
+  serializeThemeConfig,
+  themePackageToConfig,
+} from '../../theme'
+import type { ThemeConfig, ThemeForeground, ThemePackage, ThemePreset, ThemeStorageAdapter } from '../../theme'
 import { ThemeContext } from '../../theme/context'
 import { themeStyle } from '../../theme/style'
 import { cx } from '../../utils'
@@ -17,6 +23,8 @@ export interface CakeProviderProps extends ComponentPropsWithRef<'div'> {
   density?: 'comfortable' | 'compact'
   accentColor?: string
   foreground?: ThemeForeground
+  /** Complete imported or authored palette. When both are provided, config takes precedence. */
+  themePackage?: ThemePackage | string
   config?: ThemeConfig
   defaultConfig?: ThemeConfig
   onThemeChange?: (config: ThemeConfig) => void
@@ -30,6 +38,7 @@ export function CakeProvider({
   density = 'comfortable',
   accentColor,
   foreground = 'auto',
+  themePackage,
   config,
   defaultConfig,
   onThemeChange,
@@ -43,7 +52,9 @@ export function CakeProvider({
   useEffect(() => trackScrollbars(document), [])
   const base =
     defaultConfig ??
-    createThemeConfig({ scheme: accentColor ? 'custom' : theme, customColor: accentColor, mode, foreground })
+    (themePackage !== undefined
+      ? themePackageToConfig(themePackage, { mode })
+      : createThemeConfig({ scheme: accentColor ? 'custom' : theme, customColor: accentColor, mode, foreground }))
   const baseKey = serializeThemeConfig(base)
   const [selected, setSelected] = useState<{ baseKey: string; value: ThemeConfig } | null>(null)
   const [preview, setPreview] = useState<{

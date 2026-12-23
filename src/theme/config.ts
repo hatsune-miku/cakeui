@@ -1,4 +1,5 @@
 import { normalizeThemeColor, themeContrast } from './color'
+import { parseThemePackage } from './package'
 import { schemes } from './presets'
 import type {
   ThemeConfig,
@@ -43,6 +44,10 @@ function record(value: unknown): value is Record<string, unknown> {
 function validate(value: unknown): ThemeConfig {
   if (!record(value) || value.version !== 2) throw new TypeError('Expected CakeUI theme config version 2.')
   if (!schemes.includes(value.scheme as ThemeConfig['scheme'])) throw new TypeError('Unknown theme scheme.')
+  const scheme = value.scheme as ThemeConfig['scheme']
+  const themePackage = value.themePackage === undefined ? undefined : parseThemePackage(value.themePackage)
+  if (scheme === 'package' && !themePackage) throw new TypeError('Theme scheme "package" requires a themePackage.')
+  if (scheme !== 'package' && themePackage) throw new TypeError('themePackage is only valid with scheme "package".')
   const customColor = normalizeThemeColor(value.customColor)
   if (!customColor) throw new TypeError('customColor must be an opaque HEX or RGB color.')
   if (!record(value.options)) throw new TypeError('options must be a scheme map.')
@@ -119,8 +124,9 @@ function validate(value: unknown): ThemeConfig {
   }
   return {
     version: 2,
-    scheme: value.scheme as ThemeConfig['scheme'],
+    scheme,
     customColor,
+    ...(themePackage ? { themePackage } : {}),
     ...(value.allowTextSelection ? { allowTextSelection: true } : {}),
     ...(threshold === undefined ? {} : { foregroundThreshold: threshold }),
     options,
@@ -134,11 +140,14 @@ export function validateThemeConfig(value: unknown): ThemeValidation {
   }
 }
 export function createThemeConfig(input: ThemeConfigInput = {}): ThemeConfig {
-  const scheme = input.scheme ?? 'blue'
+  const packageInput = input.themePackage === null ? undefined : input.themePackage
+  const scheme = input.scheme ?? (packageInput === undefined ? 'blue' : 'package')
+  const themePackage = packageInput === undefined ? undefined : parseThemePackage(packageInput)
   return validate({
     version: 2,
     scheme,
     customColor: input.customColor ?? defaultColor,
+    ...(themePackage ? { themePackage } : {}),
     foregroundThreshold: input.foregroundThreshold,
     allowTextSelection: input.allowTextSelection,
     options: {
@@ -158,13 +167,20 @@ export function resolveThemeOptions(config: ThemeConfig): ThemeSchemeOptions {
   return current.options[current.scheme] ?? { mode: 'system', foreground: 'auto' }
 }
 export function updateThemeConfig(config: ThemeConfig, patch: ThemeConfigInput): ThemeConfig {
-  const current = validate(config),
-    scheme = patch.scheme ?? current.scheme
+  const current = validate(config)
+  const packagePatched = Object.prototype.hasOwnProperty.call(patch, 'themePackage')
+  const inputPackage = patch.themePackage === null ? undefined : patch.themePackage
+  const packageChanged = packagePatched && inputPackage !== undefined && inputPackage !== null
+  const scheme = patch.scheme ?? (packageChanged ? 'package' : current.scheme)
+  let themePackage = scheme === 'package' ? current.themePackage : undefined
+  if (packagePatched)
+    themePackage = inputPackage === undefined || inputPackage === null ? undefined : parseThemePackage(inputPackage)
   const previous = current.options[scheme] ?? { mode: 'system', foreground: 'auto' }
   return validate({
     ...current,
     scheme,
     customColor: patch.customColor ?? current.customColor,
+    themePackage,
     foregroundThreshold: patch.foregroundThreshold ?? current.foregroundThreshold,
     allowTextSelection: patch.allowTextSelection ?? current.allowTextSelection,
     options: {
@@ -185,6 +201,11 @@ export function updateThemeConfig(config: ThemeConfig, patch: ThemeConfigInput):
 export function resetThemeScheme(config: ThemeConfig): ThemeConfig {
   const current = validate(config)
   delete current.options[current.scheme]
+  if (current.scheme === 'package') {
+    current.scheme = 'custom'
+    delete current.themePackage
+    delete current.options.package
+  }
   if (current.scheme === 'custom') current.customColor = defaultColor
   return current
 }

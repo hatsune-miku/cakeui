@@ -1,5 +1,5 @@
 export type ThemePreset = 'blue' | 'pink' | 'gold' | 'dousha' | 'dousha-classic' | 'grape' | 'flame'
-export type ThemeScheme = ThemePreset | 'custom'
+export type ThemeScheme = ThemePreset | 'custom' | 'package'
 export type ThemeMode = 'system' | 'light' | 'dark'
 export type ResolvedThemeMode = 'light' | 'dark'
 export type ThemeForeground = 'auto' | 'light' | 'dark'
@@ -37,6 +37,22 @@ export interface ThemeColorPair {
   background: string
   foreground: string
 }
+export const THEME_PACKAGE_FORMAT: 'cakeui-theme' = 'cakeui-theme'
+export const THEME_PACKAGE_VERSION: 1 = 1
+/** A portable snapshot of every generated theme variable in both resolved modes. */
+export interface ThemePackage {
+  format: typeof THEME_PACKAGE_FORMAT
+  version: typeof THEME_PACKAGE_VERSION
+  /** Lowercase slug. Built-in packages reuse their preset id. */
+  id: string
+  name: string
+  description?: string
+  /** Built-in palette this package was derived from, when known. */
+  basedOn?: ThemePreset
+  modes: Record<ResolvedThemeMode, { tokens: Record<string, string> }>
+}
+export type ThemePackageValidation =
+  { valid: true; value: ThemePackage; errors: [] } | { valid: false; value: null; errors: string[] }
 export interface ThemeSchemeOptions {
   mode: ThemeMode
   foreground: ThemeForeground
@@ -51,6 +67,8 @@ export interface ThemeConfig {
   allowTextSelection?: boolean
   scheme: ThemeScheme
   customColor: string
+  /** Complete explicit palette. Required when scheme is 'package' and applied instead of derivation. */
+  themePackage?: ThemePackage
   /** Relative luminance percent, 0–100. Default 18; larger values prefer light text. */
   foregroundThreshold?: number
   options: Partial<Record<ThemeScheme, ThemeSchemeOptions>>
@@ -59,6 +77,8 @@ export interface ThemeConfigInput {
   allowTextSelection?: boolean
   scheme?: ThemeScheme
   customColor?: string
+  /** A theme package object or its JSON text. Implies scheme 'package' unless scheme is specified. */
+  themePackage?: ThemePackage | string | null
   mode?: ThemeMode
   foreground?: ThemeForeground
   buttonBorder?: boolean

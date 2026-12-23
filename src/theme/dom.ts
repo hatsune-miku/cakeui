@@ -1,6 +1,8 @@
 import { migrateThemeConfig, serializeThemeConfig } from './config'
 import { generateTheme } from './generate'
-import type { ThemeConfig, ThemeController, ThemeStorageAdapter } from './types'
+import { themePackageToConfig } from './package'
+import type { ThemePackageApplyOptions } from './package'
+import type { ThemeConfig, ThemeController, ThemePackage, ThemeStorageAdapter } from './types'
 
 import { trackScrollbars } from '../scrollbars'
 
@@ -70,4 +72,13 @@ export function createThemeStorage(
     },
     save: (config) => storage.setItem(key, serializeThemeConfig(config)),
   }
+}
+
+/** Parse and apply a complete theme package through the same scoped controller as ThemeConfig. */
+export function applyThemePackage(
+  element: HTMLElement,
+  pkg: ThemePackage | string,
+  options?: ThemePackageApplyOptions
+): ThemeController {
+  return applyTheme(element, themePackageToConfig(pkg, options))
 }

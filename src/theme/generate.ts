@@ -1,6 +1,7 @@
 import { compositeLegacy, deepInk, foregroundFor, luminance, mix, readable, strengthen, themeContrast } from './color'
 import { resolveThemeOptions, validateThemeConfig } from './config'
 import { legacyPalettes } from './legacy'
+import { generateThemePackage } from './package'
 import { resolveThemePreset } from './presets'
 import type {
   GeneratedTheme,
@@ -193,6 +194,12 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
   const current = validation.config,
     options = resolveThemeOptions(current)
   const mode = options.mode === 'system' ? systemMode : options.mode
+  if (current.scheme === 'package') {
+    if (!current.themePackage) throw new TypeError('Theme package is missing.')
+    const generated = generateThemePackage(current.themePackage, mode)
+    if (current.allowTextSelection) generated.variables['--cake-user-select'] = 'text'
+    return generated
+  }
   const legacy = current.scheme === 'blue' || current.scheme === 'pink' || current.scheme === 'gold'
   const seed = current.scheme === 'custom' ? current.customColor : resolveThemePreset(current.scheme).reference
   const old: Variables = legacy ? { ...legacyPalettes[current.scheme as keyof typeof legacyPalettes][mode] } : {}
@@ -233,6 +240,7 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
     '--cake-disabled-color': 'var(--cake-disabled-ink)',
     '--cake-placeholder-opacity': '1',
     '--cake-switch-fill': 'var(--cake-primary)',
+    // Finalized below against the fill each preset actually paints.
     '--cake-switch-thumb': 'var(--cake-primary-ink)',
     '--cake-check-accent': 'var(--cake-primary)',
   })
@@ -257,16 +265,22 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
       '--cake-disabled-color': 'initial',
       '--cake-placeholder-opacity': '0.85',
       '--cake-switch-fill': 'var(--cake-accent)',
-      // Pink's surface is translucent, so its mark uses the opaque ink already paired with the accent fill.
-      '--cake-switch-thumb':
-        old['--cake-primary'] === 'var(--cake-accent)' ? 'var(--cake-primary-ink)' : 'var(--cake-surface)',
       '--cake-check-accent': 'var(--cake-accent)',
     })
   }
-  // Switch thumbs and selection marks are control graphics, not customizable text: white whenever
-  // it meets the 3:1 non-text minimum on the fill, otherwise the fill's own ink.
+  // Switch thumbs and selection marks are control graphics, not customizable text. Judge them
+  // against the fill actually painted: recipes use their strong primary, while legacy presets fill
+  // with the accent token. Blue and gold reverse that accent from deep ink in light to pastel in
+  // dark, so their dark switch/checkbox mark must come from the paired light-palette accent ink.
+  const switchFill = legacy
+    ? compositeLegacy(variables['--cake-accent'], pairs.canvas.background)
+    : pairs.accent.background
   variables['--cake-switch-thumb'] =
-    themeContrast('#ffffff', pairs.accent.background) >= 3 ? '#ffffff' : pairs.accent.foreground
+    themeContrast('#ffffff', switchFill) >= 3
+      ? '#ffffff'
+      : legacy
+        ? legacyPalettes[current.scheme as keyof typeof legacyPalettes].light['--cake-accent-ink']
+        : pairs.accent.foreground
   const foreground = options.foreground
   const threshold = current.foregroundThreshold ?? 18
   // State families share one polarity decision, made on their resting background.

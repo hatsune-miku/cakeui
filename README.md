@@ -29,6 +29,8 @@ export function App() {
 
 `theme`：`blue` / `pink` / `gold` / `dousha` / `dousha-classic` / `grape` / `flame`；`mode`：`light` / `dark` / `system`。单色主题用 `<CakeProvider accentColor="#70569b">`，可在容器中放入 `ThemeSettings` 预览、应用和取消。支持全局文字明暗阈值、按用途覆盖与长按右键调整单个组件；已有主题存储适配器会保存这些偏好，`locale="zh-CN"` 使用中文调整界面。纯计算接口从 `@a1knla/cakeui/theme` 导入；[配置、存储适配器和迁移说明](docs/ai.md#6-主题变量与动效)。组件支持原生 HTML 属性，通过 JSX children 组合。`flame` 以 Firefox 的冰粉基底、深莓墨字与莓红主色组成 **Flame** 配色。
 
+[Gallery 主题设计器](https://gallery.vanillacake.cn/?page=designer) 可以选一个内置配色作为模板，在网页上逐个调整浅色与深色的完整颜色并实时预览。七种内置配色都可导出为 JSON 主题包；主题包可通过 `parseThemePackage` / `serializeThemePackage` 读写，用 `applyThemePackage`、`themePackageToConfig` 或 `<CakeProvider themePackage={pkg}>` 应用。包内同时保存两套模式各 111 个精确 token，解析、应用与存储均不依赖设计器。
+
 HTML 幻灯片使用独立入口 `@a1knla/cakeui/presentation` 和样式 `@a1knla/cakeui/presentation/style.css`，支持固定比例、连续阅读、键盘翻页、全屏和打印。参见[示例](https://gallery.vanillacake.cn/?page=presentation)与[API / 完整代码](docs/ai.md#41-html-幻灯片组件)。
 
 需要把可维护的 React / TypeScript 工程交付为单个离线 HTML，可使用本仓库独立的 [Presentation Toolkit](presentation-toolkit/README.md)。

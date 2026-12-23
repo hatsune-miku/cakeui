@@ -44,7 +44,7 @@ CakeUI 使用 React、TypeScript 和 SCSS，组件保留原生 HTML 结构和事
 
 两种方式使用相同的组件 Props、原生事件和 children 组合规则。CDN 版本只改变加载方式，不额外提供 slides 编辑器或数据格式。下面分别给出基础组件和 presentation 示例。
 
-版本要求：presentation、theme 子入口、ThemeSettings 和浏览器 IIFE 从 `0.4.0` 起提供。`CakeUI.version` 表示构建版本；`https://vanillacake.cn/cakeui-dist/manifest.json` 记录来源、版本和文件摘要，稳定发布的 source 为 npm。固定版本地址为 `https://vanillacake.cn/cakeui-dist/releases/0.4.0/`，追加 `cakeui.min.js` 或 `cakeui.css`。
+版本要求：presentation、theme 子入口、ThemeSettings 和浏览器 IIFE 从 `0.4.0` 起提供；主题包 API、主题设计器及内置蓝 / 金选中控件前景修正从 `0.10.0` 起提供。`CakeUI.version` 表示构建版本；`https://vanillacake.cn/cakeui-dist/manifest.json` 记录来源、版本和文件摘要，稳定发布的 source 为 npm。固定版本地址为 `https://vanillacake.cn/cakeui-dist/releases/0.4.0/`，追加 `cakeui.min.js` 或 `cakeui.css`。
 
 ### 通过 npm 使用
 
@@ -1358,6 +1358,40 @@ export function ActivityLog() {
 
 ## 6. 主题、变量与动效
 
+### 主题设计器与 JSON 主题包
+
+Gallery 的 **主题设计器** 位于 `/?page=designer`，完全在浏览器内运行：可选择 `blue` / `pink` / `gold` / `dousha` / `dousha-classic` / `grape` / `flame` 任一内置配色新建独立草稿，分别编辑 `light` 与 `dark`，实时预览真实 CakeUI 组件，显示正文、卡片、主按钮及整包对比度读数。编辑器提供当前模式全部直接颜色 token（现代主题每模式 58 个）的拾色器与 HEX 输入；`rgba()` / 8 位 HEX 等透明色自动显示不透明度滑块，编辑会保留 `--cake-base-*`、`--cake-editor-*` 等内部镜像。模板选择不会修改内置主题，草稿保存在浏览器本地存储。
+
+设计器可导入 `application/json` 的 `.cakeui-theme.json` 文件、导出当前草稿，并把草稿应用到整个 Gallery。导出文件名是 `<id>.cakeui-theme.json`。`应用到 Gallery` 把主题包存入既有版本 2 主题配置（`scheme: 'package'`，可选字段 `themePackage`），因此刷新后仍保留，模式切换或 `ThemeSettings` 改明暗不会丢失包。显式传入 `config` 时仍优先于 `themePackage`。
+
+**主题包格式（version 1）**是完整快照，不从种子重新推导：
+
+```json
+{
+  "format": "cakeui-theme",
+  "version": 1,
+  "id": "my-flame",
+  "name": "我的 Flame",
+  "description": "以 Flame 为模板的个性化配色。",
+  "basedOn": "flame",
+  "modes": {
+    "light": { "tokens": { "--cake-bg": "#fcf2f3", "…": "…" } },
+    "dark": { "tokens": { "--cake-bg": "#211014", "…": "…" } }
+  }
+}
+```
+
+- `format` 必须是 `cakeui-theme`，`version` 必须是数字 `1`；`id` 是最多 64 字符的小写短横线 slug，`name` 为 1–80 字符，`description` 最多 280 字符，`basedOn` 若存在必须是内置 `ThemePreset`。未知顶层字段与未知 token 会被拒绝。
+- `modes.light.tokens` 与 `modes.dark.tokens` **两个模式都必须完整**，各包含当前引擎的 111 个 `--cake-*` 变量（颜色、透明叠层、阴影、状态、线条及兼容别名）。`--cake-color-scheme` 必须与所在模式一致。值只接受非空、最长 300 字符的安全 CSS 字面值；拒绝分号、花括号、尖括号、控制字符、`url()`、`expression()` 与 `@import`。颜色字面值支持 HEX / `rgb()` / `rgba()`（内置旧主题含透明与短 HEX）。
+- 七种内置配色已全部抽象为深度冻结的主题包：`builtInThemePackages`（按 `themePresets` 顺序的只读数组）、`getBuiltInThemePackage(id)`（取只读包）与 `themePackageFromPreset(id, { id?, name?, description? })`（返回可编辑的新副本，`basedOn` 指向模板）。内置包重新生成时与对应预设的 111 个变量、23 个语义色对及空 `contrastIssues` 完全一致。
+- `validateThemePackage(input)` 接受对象或 JSON 文本，返回 `{ valid, value, errors }`；`parseThemePackage(input)` 校验并返回规范化副本，失败抛含完整错误清单的 `TypeError`；`serializeThemePackage(pkgOrJson)` 输出排序稳定、两空格缩进、末尾换行的规范 JSON。三者均为纯函数，不访问 DOM、网络或存储。
+- 结构合法不等于对比度合格：`parseThemePackage` 不拒绝低对比度作者配色；`generateThemePackage(pkg, mode)` 和 `generateTheme(config)` 会把每个低于 4.5:1 的语义对列入 `contrastIssues`（`reason: 'foreground-choice'`）。设计器实时显示同类读数并警告，但允许导入、导出与预览，由作者决定是否发布。
+- `themePackageToConfig(pkg, { mode?, allowTextSelection? })` 转为 `ThemeConfig`：`scheme: 'package'`、嵌入规范化 `themePackage`、`options.package.mode` 缺省 `system`。`updateThemeConfig(config, { mode })` 保留包；切换到普通预设或 `resetThemeScheme` 会清除包并返回普通方案。`validateThemeConfig` / `serializeThemeConfig` / `migrateThemeConfig` 支持该可选字段，并拒绝 `scheme: 'package'` 缺失包或普通 scheme 携带包。
+- `generateTheme(config)` 对包直接返回包内 111 个显式变量，不再从 `customColor` 派生；`allowTextSelection` 会覆盖 `--cake-user-select: text` 而不改写包本身。`generateThemePackage(pkg, mode)` 与 `generateTheme(config)` 返回的 `pairs` 是从 token 解析并合成透明层的语义视图，写入仍以显式 tokens 为准。23 个语义色对的背景和前景必须可解析为 CSS 颜色，循环 `var()`、未知 token、非颜色引用都会被拒绝。
+- `applyThemePackage(element, pkgOrJson, options?)` 与 `applyTheme(element, themePackageToConfig(pkg, options))` 等价，返回相同的 `ThemeController`：自动响应系统深浅切换、`update()` 可换任意版本 2 配置、`destroy()` 只恢复自己写入的内联变量。`<CakeProvider themePackage={pkg | json} mode={…}>` 支持对象或 JSON 文本并同时 SSR 两模式，作为普通 `CakeProvider` 的便捷入口；`config` 仍拥有更高优先级。
+
+主题设计器复用同一份公开 API 进行预览、导入、导出与应用，不维护第二套颜色模型；无网络、无后端、无第三方拾色器依赖。导入失败不会替换当前草稿，只在页面状态中报告。
+
 七种预设分别有 light / dark 变体，背景模式独立于配色。可以在同页使用多个 Provider，菜单与 Dialog 保留在所属 DOM 作用域中。全量变量与十四套预设的精确值见自动生成附录。
 
 | 方案           | 参考色  | 特征                                   |
@@ -1376,23 +1410,30 @@ export function ActivityLog() {
 
 #### 纯计算与配置 API
 
-从 `@a1knla/cakeui/theme` 导入，不依赖 React，也不在导入或计算时访问 DOM / localStorage。浏览器构建对应 `CakeUI.theme`。`ThemeConfig` 的可选 `allowTextSelection: boolean` 控制普通文字选区，缺省为关闭，可通过 createThemeConfig / updateThemeConfig 设置。当前 version=2，保存 scheme、规范化 customColor，以及按方案记忆的 options；每项含 mode、foreground、可选 `buttonBorder?: boolean`（缺省为关闭）、可选 light / dark 语义色对覆盖、textRoles 与 components；顶层 foregroundThreshold 为可选 0–100 相对亮度百分比，缺省 18，所有配色共享。旧 version=2 配置无需结构迁移；旧 foreground=light/dark 现在是全局文字选择，原有填充色保持不变。
+从 `@a1knla/cakeui/theme` 导入，不依赖 React，也不在导入或计算时访问 DOM / localStorage。浏览器构建对应 `CakeUI.theme`。`ThemeConfig` 的可选 `allowTextSelection: boolean` 控制普通文字选区，缺省为关闭，可通过 createThemeConfig / updateThemeConfig 设置。当前 version=2，保存 scheme、规范化 customColor，以及按方案记忆的 options；每项含 mode、foreground、可选 `buttonBorder?: boolean`（缺省为关闭）、可选 light / dark 语义色对覆盖、textRoles 与 components；顶层 foregroundThreshold 为可选 0–100 相对亮度百分比，缺省 18，所有配色共享。旧 version=2 配置无需结构迁移；旧 foreground=light/dark 现在是全局文字选择，原有填充色保持不变。`ThemeConfig` 还有可选 `themePackage`，仅与 `scheme: 'package'` 成对出现；`createThemeConfig({ themePackage })` 自动选择该 scheme。
 
-| API                                             | 行为                                                                                                                   |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| themePresets / resolveThemePreset(id)           | 只读七预设元数据；未知 id 抛错                                                                                         |
-| normalizeThemeColor(value)                      | #RGB / #RRGGBB（可省略 #）、逗号或空格分隔 RGB、百分比 RGB → 小写 #rrggbb；无效返回 null；拒绝 alpha、越界、混用百分比 |
-| createThemeConfig(input?)                       | 默认 blue、system、auto，自定义色默认 #cfe2f5；校验失败抛 TypeError                                                    |
-| validateThemeConfig(value)                      | 返回 valid 和规范化 config，或 errors；不修改输入                                                                      |
-| updateThemeConfig(config, patch)                | 返回新配置，保留其他方案选项及自定义色；切换到未配置方案用 system / auto                                               |
-| resolveThemeOptions(config)                     | 当前方案的有效选项                                                                                                     |
-| resetThemeScheme(config)                        | 只删除当前方案选项；custom 同时恢复默认种子；其他方案记忆保留                                                          |
-| generateTheme(config, systemMode='light')       | 返回 scheme、实际 mode、pairs、variables、contrastIssues；systemMode 必须为 light / dark，由调用方提供                 |
-| themeContrast(a, b)                             | 不透明 HEX / RGB 的 WCAG 相对亮度对比度；无效抛错，不舍入阈值                                                          |
-| serializeThemeConfig(config)                    | 校验并输出 JSON，不保存 DOM 派生色值或业务字段                                                                         |
-| migrateThemeConfig(value)                       | 显式旧配置迁移，见下文；未知版本或非法字段抛错                                                                         |
-| applyTheme(element, config)                     | 写入语义 CSS 变量，跟随系统；返回 update(config) / destroy() 控制器                                                    |
-| createThemeStorage(storage, key='cakeui-theme') | 包装 getItem / setItem 的存储对象，不自动访问浏览器存储                                                                |
+| API                                               | 行为                                                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| themePresets / resolveThemePreset(id)             | 只读七预设元数据；未知 id 抛错                                                                                         |
+| normalizeThemeColor(value)                        | #RGB / #RRGGBB（可省略 #）、逗号或空格分隔 RGB、百分比 RGB → 小写 #rrggbb；无效返回 null；拒绝 alpha、越界、混用百分比 |
+| createThemeConfig(input?)                         | 默认 blue、system、auto，自定义色默认 #cfe2f5；校验失败抛 TypeError                                                    |
+| validateThemeConfig(value)                        | 返回 valid 和规范化 config，或 errors；不修改输入                                                                      |
+| updateThemeConfig(config, patch)                  | 返回新配置，保留其他方案选项及自定义色；切换到未配置方案用 system / auto                                               |
+| resolveThemeOptions(config)                       | 当前方案的有效选项                                                                                                     |
+| resetThemeScheme(config)                          | 只删除当前方案选项；custom 同时恢复默认种子；其他方案记忆保留                                                          |
+| generateTheme(config, systemMode='light')         | 返回 scheme、实际 mode、pairs、variables、contrastIssues；systemMode 必须为 light / dark，由调用方提供                 |
+| validateThemePackage(input)                       | 对象或 JSON 文本 → `{valid, value, errors}`；校验结构、111 项 token 白名单与安全 CSS 值                                |
+| parseThemePackage(input)                          | 校验并规范化主题包，失败抛 `TypeError`；不拒绝低对比度作者配色                                                         |
+| serializeThemePackage(pkgOrJson)                  | 输出稳定的两空格 JSON 与末尾换行，可无损往返                                                                           |
+| builtInThemePackages / getBuiltInThemePackage(id) | 七种内置配色的只读完整包；`themePackageFromPreset(id, options?)` 返回可编辑副本                                        |
+| themePackageToConfig(pkg, options?)               | 转为 `scheme: 'package'` 的完整 `ThemeConfig`，可选 `mode` 与 `allowTextSelection`                                     |
+| generateThemePackage(pkg, mode?)                  | 纯计算包在指定解析模式的 `pairs`、111 个 `variables` 与 `contrastIssues`                                               |
+| applyThemePackage(element, pkg, options?)         | 解析并应用到 DOM 作用域，返回支持 update / destroy 的 `ThemeController`                                                |
+| themeContrast(a, b)                               | 不透明 HEX / RGB 的 WCAG 相对亮度对比度；无效抛错，不舍入阈值                                                          |
+| serializeThemeConfig(config)                      | 校验并输出 JSON，不保存 DOM 派生色值或业务字段                                                                         |
+| migrateThemeConfig(value)                         | 显式旧配置迁移，见下文；未知版本或非法字段抛错                                                                         |
+| applyTheme(element, config)                       | 写入语义 CSS 变量，跟随系统；返回 update(config) / destroy() 控制器                                                    |
+| createThemeStorage(storage, key='cakeui-theme')   | 包装 getItem / setItem 的存储对象，不自动访问浏览器存储                                                                |
 
 ```tsx example=theme-pure
 import { applyTheme, createThemeConfig, generateTheme, updateThemeConfig } from '@a1knla/cakeui/theme'
@@ -1416,7 +1457,7 @@ applyTheme 只管理自己写入的变量；update 用完整语义集合替换�
 
 旧 `theme` / `mode` 用法无需修改。migrateThemeConfig 接受裸预设字符串、JSON 字符串、无 version 的 `{ theme, mode }` 或 `{ scheme, mode, foreground, customColor }`、version=1 的同名字段及 `overrides[scheme].mode/foreground`，转为 version=2 的 options。null 表示初始默认值；未知方案、非法值、未来版本和损坏 JSON 抛错，调用者决定恢复默认或提示。只提取主题字段，不迁入顶栏、工具、登录或更新逻辑。Gallery 另按旧 themeChosen 标记迁移历史选择；通用迁移器不解释该业务标记。
 
-默认阈值 18、auto 下，生成器保留配色文字，不足 4.5:1 时只在原有明暗方向内加深或提亮。静止、悬停与按下等同一组状态共用一次明暗决定，文字不会在悬停时由深变浅。旧预设固定的强调填充若无法在原有明暗下达到 4.5:1，保持原样并以 legacy-palette 列在 contrastIssues 中；目前七个内置预设在 auto 下的全部色对都达到 4.5:1，没有此类例外。改变阈值时按每组静止背景决定明暗；改变阈值或显式选择浅色 / 深色时尊重用户决定，不再自动纠正，低对比度以 foreground-choice 列出。开关滑块与勾选标记属于图形，在强调填充上满足 3:1 时使用白色，否则使用填充自身的文字色，不随文字设置变化。校验针对明确色对，半透明叠层、图片、消费方 CSS 与整页无障碍仍需浏览器验证。焦点环独立计算。普通文字阈值见 [WCAG 对比度说明](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)。
+默认阈值 18、auto 下，生成器保留配色文字，不足 4.5:1 时只在原有明暗方向内加深或提亮。静止、悬停与按下等同一组状态共用一次明暗决定，文字不会在悬停时由深变浅。旧预设固定的强调填充若无法在原有明暗下达到 4.5:1，保持原样并以 legacy-palette 列在 contrastIssues 中；目前七个内置预设在 auto 下的全部色对都达到 4.5:1，没有此类例外。改变阈值时按每组静止背景决定明暗；改变阈值或显式选择浅色 / 深色时尊重用户决定，不再自动纠正，低对比度以 foreground-choice 列出。开关滑块与勾选标记属于图形，不随文字设置变化：按**实际绘制**的轨道/填充色计算，白色达到 3:1 时用白色，否则使用与该填充配套的深色前景。现代配方用 `pairs.accent.foreground`；旧蓝、金的深色模式轨道为浅色 accent，因此用浅色旧配对的 accent ink `#294866` / `#513b2e`，分别与白字标记对调。校验针对明确色对，半透明叠层、图片、消费方 CSS 与整页无障碍仍需浏览器验证。焦点环独立计算。普通文字阈值见 [WCAG 对比度说明](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)。
 
 所有主题下 CheckBox / RadioButton 仍是原生 input，使用 CSS 绘制底色与配对的勾选标记，避免浏览器自行选择相反的图标色或在深色模式下显示浅色方块。forced-colors 恢复系统控件绘制。SlideDeck 的新主题反色页内面板使用不透明交互色对，避免叠加固定透明度后降低文字对比度。
 

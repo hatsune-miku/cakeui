@@ -69,6 +69,43 @@ test('preset and custom state colors match their foregrounds in the actual brows
   await expect(page.getByTestId('nested')).toHaveAttribute('data-theme', 'blue')
 })
 
+test('switch thumbs and checked checkbox marks contrast with their actual fill in every preset', async ({ page }) => {
+  await page.goto('/tests/browser/fixtures/theme/')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const presets = ['blue', 'pink', 'gold', 'dousha', 'dousha-classic', 'grape', 'flame'] as const
+  const expected = {
+    blue: { light: ['rgb(65, 107, 151)', 'rgb(255, 255, 255)'], dark: ['rgb(181, 210, 239)', 'rgb(41, 72, 102)'] },
+    gold: { light: ['rgb(139, 101, 74)', 'rgb(255, 255, 255)'], dark: ['rgb(232, 200, 173)', 'rgb(81, 59, 46)'] },
+  } as const
+  for (const preset of presets)
+    for (const mode of ['light', 'dark'] as const) {
+      await page.getByLabel('Preset', { exact: true }).selectOption(preset)
+      await page.getByLabel('Mode', { exact: true }).selectOption(mode)
+      await page.getByLabel('Foreground', { exact: true }).selectOption('auto')
+      const checkbox = page.getByRole('checkbox', { name: 'Check', exact: true })
+      await expect(checkbox).toHaveCSS('appearance', 'none')
+      const mark = await checkbox.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return { foreground: style.color, background: style.backgroundColor }
+      })
+      const swatch = page.getByRole('switch', { name: 'Switch', exact: true })
+      const toggle = await swatch.evaluate((element) => {
+        const input = element.matches('input') ? element : element.querySelector('input')!
+        return {
+          track: getComputedStyle(input).backgroundColor,
+          thumb: getComputedStyle(input, '::after').backgroundColor,
+        }
+      })
+      expect(themeContrast(mark.foreground, mark.background), `${preset}/${mode} checkbox`).toBeGreaterThanOrEqual(3)
+      expect(themeContrast(toggle.thumb, toggle.track), `${preset}/${mode} switch`).toBeGreaterThanOrEqual(3)
+      expect(mark.background, `${preset}/${mode} checkbox fill`).toBe(toggle.track)
+      expect(mark.foreground, `${preset}/${mode} checkbox mark`).toBe(toggle.thumb)
+      if (preset === 'blue' || preset === 'gold') {
+        expect([toggle.track, toggle.thumb], `${preset}/${mode}`).toEqual(expected[preset][mode])
+      }
+    }
+})
+
 test('focus has one managed indicator, dialogs are 32px, and forced colors retain a visible indicator', async ({
   page,
 }) => {

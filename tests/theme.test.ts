@@ -109,12 +109,37 @@ describe('theme colors and semantics', () => {
           themeContrast(variables['--cake-switch-off-thumb'], variables['--cake-switch-off-fill']),
           `${preset.id}/${mode}`
         ).toBeGreaterThanOrEqual(3)
+        const switchFill =
+          variables['--cake-switch-fill'] === 'var(--cake-accent)'
+            ? variables['--cake-accent']
+            : variables['--cake-primary']
+        expect(
+          themeContrast(variables['--cake-switch-thumb'], switchFill),
+          `${preset.id}/${mode}`
+        ).toBeGreaterThanOrEqual(3)
+        expect(variables['--cake-choice-ink'], `${preset.id}/${mode}`).toBe('var(--cake-switch-thumb)')
       }
     // Pink's surface is translucent and must never become the mark on its accent fill.
     for (const mode of ['light', 'dark'] as const)
       expect(generateTheme(createThemeConfig({ scheme: 'pink', mode })).variables['--cake-switch-thumb']).toBe(
         '#ffffff'
       )
+  })
+
+  it('keeps blue and gold switch and checkbox marks light in light mode and dark in dark mode', () => {
+    for (const [scheme, darkInk] of [
+      ['blue', '#294866'],
+      ['gold', '#513b2e'],
+    ] as const) {
+      const light = generateTheme(createThemeConfig({ scheme, mode: 'light' })).variables
+      const dark = generateTheme(createThemeConfig({ scheme, mode: 'dark' })).variables
+      expect(light['--cake-switch-fill']).toBe('var(--cake-accent)')
+      expect(dark['--cake-switch-fill']).toBe('var(--cake-accent)')
+      expect(light['--cake-switch-thumb']).toBe('#ffffff')
+      expect(dark['--cake-switch-thumb']).toBe(darkInk)
+      expect(light['--cake-choice-ink']).toBe('var(--cake-switch-thumb)')
+      expect(dark['--cake-choice-ink']).toBe('var(--cake-switch-thumb)')
+    }
   })
 
   it('uses only the shadow forms CakeDesign allows', () => {

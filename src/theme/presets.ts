@@ -12,7 +12,7 @@ export const themePresets: readonly Readonly<ThemePresetInfo>[] = Object.freeze(
   ].map((preset) => Object.freeze(preset as ThemePresetInfo))
 )
 
-export const schemes: readonly ThemeScheme[] = [...themePresets.map((preset) => preset.id), 'custom']
+export const schemes: readonly ThemeScheme[] = [...themePresets.map((preset) => preset.id), 'custom', 'package']
 export function resolveThemePreset(id: ThemePreset): Readonly<ThemePresetInfo> {
   const preset = themePresets.find((item) => item.id === id)
   if (!preset) throw new TypeError('Unknown CakeUI preset: ' + id)

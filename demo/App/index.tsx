@@ -14,6 +14,7 @@ import { LogsDemo } from './components/LogsDemo'
 import { NavigationDemo } from './components/NavigationDemo'
 import { OverlaysDemo } from './components/OverlaysDemo'
 import { PresentationDemo } from './components/PresentationDemo'
+import { ThemeDesigner } from './components/ThemeDesigner'
 import { Tokens } from './components/Tokens'
 
 import { version } from '../../package.json'
@@ -45,12 +46,13 @@ import { themeLabels } from '../theme-labels'
 import './components/Icon/index.scss'
 import './index.scss'
 
-type Page = 'components' | 'example' | 'presentation' | 'tokens' | 'guide' | 'docs'
+type Page = 'components' | 'example' | 'presentation' | 'designer' | 'tokens' | 'guide' | 'docs'
 type Category = 'all' | 'basic' | 'input' | 'navigation' | 'data' | 'feedback'
 const nav: { page: Page; label: string; icon: IconName }[] = [
   { page: 'components', label: '组件总览', icon: 'grid' },
   { page: 'example', label: '应用示例', icon: 'layers' },
   { page: 'presentation', label: '幻灯片', icon: 'file' },
+  { page: 'designer', label: '主题设计器', icon: 'brush' },
   { page: 'tokens', label: '设计变量', icon: 'palette' },
   { page: 'guide', label: '开始使用', icon: 'code' },
   { page: 'docs', label: 'AI 技术文档', icon: 'file' },
@@ -339,21 +341,23 @@ export function App() {
           </Button>
           <h1 className="demo-title">{pageLabel}</h1>
           <div className="demo-topbar-tools">
-            <div className="demo-search">
-              <Icon name="search" size={15} />
-              <TextBox
-                ref={search}
-                aria-label="搜索组件"
-                placeholder="搜索组件…"
-                value={query}
-                onChange={(event) => {
-                  if (page !== 'components') navigate('components')
-                  setCategory('all')
-                  setQuery(event.target.value)
-                }}
-              />
-              <kbd className="demo-shortcut">{searchShortcut}</kbd>
-            </div>
+            {page !== 'designer' && (
+              <div className="demo-search">
+                <Icon name="search" size={15} />
+                <TextBox
+                  ref={search}
+                  aria-label="搜索组件"
+                  placeholder="搜索组件…"
+                  value={query}
+                  onChange={(event) => {
+                    if (page !== 'components') navigate('components')
+                    setCategory('all')
+                    setQuery(event.target.value)
+                  }}
+                />
+                <kbd className="demo-shortcut">{searchShortcut}</kbd>
+              </div>
+            )}
             <HoverTips content="切换明暗模式">
               <Button
                 variant="ghost"
@@ -365,7 +369,7 @@ export function App() {
             </HoverTips>
           </div>
         </header>
-        <main className="demo-main" id="main" tabIndex={-1}>
+        <main className={page === 'designer' ? 'demo-main demo-main-designer' : 'demo-main'} id="main" tabIndex={-1}>
           <div className="demo-controls">
             <div className="demo-theme-options" role="group" aria-label="主题配色">
               {themePresets.map((item) => (
@@ -431,8 +435,16 @@ export function App() {
             </>
           )}
           {page === 'example' && <Example />}
+          {page === 'designer' && (
+            <ThemeDesigner activeConfig={themeConfig} onApply={applyThemeConfig} onNotify={notify} />
+          )}
           {page === 'presentation' && (
-            <PresentationDemo theme={settings.theme === 'custom' ? 'blue' : settings.theme} mode={settings.mode} />
+            <PresentationDemo
+              theme={
+                themePresets.some((preset) => preset.id === settings.theme) ? (settings.theme as CakeTheme) : 'blue'
+              }
+              mode={settings.mode}
+            />
           )}
           {page === 'tokens' && <Tokens />}
           {page === 'guide' && <Guide />}
