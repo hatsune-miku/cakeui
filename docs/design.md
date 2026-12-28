@@ -18,7 +18,7 @@ Group 用 1px 主题边线划分相关内容，背景透明，保留所在区域
 
 ## 单文件演示工程
 
-`presentation-toolkit/` 是独立的 Node / TypeScript 工程，负责将消费方的 React / TSX、SCSS 与导入媒体打包为自包含 HTML。页面继续使用 CakeUI 的 JSX 组合，不在组件库内新增报告专用数据格式、页面模板或业务内容。构建期内嵌资源，运行时仍是普通 React DOM；支持本地预览和 Node API。工具本身不发布网站或 npm 包，主库发布产物不包含它。
+`presentation-toolkit/` 是独立的 Node / TypeScript 工程，负责将消费方的 React / TSX、SCSS 与导入媒体打包为自包含 HTML。消费方可自行组合 JSX，也可使用 SlideReport 的通用页面模板。具体业务内容和编辑器配置留在消费方。构建期内嵌资源，运行时仍是普通 React DOM；支持本地预览和 Node API。工具本身不发布网站或 npm 包，主库发布产物不包含它。
 
 开发预览使用 esbuild 增量监听和本机 SSE，源码、导入资源与配置变化后自动刷新所有预览页，保留 URL hash。选择整页 live reload，未引入 React Fast Refresh；错误浮层和刷新客户端只存在于开发响应，不进入离线成品。配置变更重建监听上下文，退出时关闭连接和监听。
 
@@ -134,7 +134,7 @@ generateTheme 返回当前配置的 contrastIssues，手动强调前景保留背
 
 另外提供普通 script 使用的浏览器 IIFE：`dist/browser/cakeui.min.js` 暴露 CakeUI 全局对象，包含基础组件、presentation、React 与 createRoot；配套完整 CSS。既有 ESM 消费继续使用 React peer，并保留两个入口的样式隔离。浏览器版不在运行时转译 JSX、请求外部 React 或自动注入 CSS，调用者使用 React.createElement 或预编译的应用脚本。浏览器分发随 npm 发版从已验证的相同 tgz 提取上传，不重新编译另一份产物。
 
-`@a1knla/cakeui/presentation` 面向 Web / React DOM，用 JSX 组合内容；不实现 RN 或编辑器。基础组件入口与 CSS 保持独立，构建输出两个 ESM / 类型入口和两份 CSS，没有新运行时依赖。
+`@a1knla/cakeui/presentation` 面向 Web / React DOM，用 JSX 组合内容；不实现 RN 或编辑器。基础组件入口与 CSS 保持独立，构建输出两个 ESM / 类型入口及基础组件、幻灯片、汇报模板三份 CSS，没有新运行时依赖。
 
 结构化编辑器位于独立 `presentation-toolkit` 工程。从左到右为页面列表、加宽的内容与布局编辑区、较小的实际 React 页面预览；控件采用系统字体、白色面板、灰色工作区和粉色操作强调。表单由报告自己的 JSON schema 描述，工具不内置业务页面类型。草稿使用内存覆盖参与现有打包，保存才回写 JSON / 图片并备份；编辑器界面、服务和草稿状态不会进入最终 HTML。元素定位仍由模板负责，不做自由画布或 TSX 逆向编辑。预览文档在应用脚本前安装焦点保护：编辑区持有焦点时抑制预览的 focus() 和原生 autofocus，避免先 blur 再恢复导致输入被打断；用户进入 iframe 后恢复正常焦点行为。该脚本仅用于编辑器预览，不写入最终 HTML。
 
@@ -144,7 +144,9 @@ generateTheme 返回当前配置的 contrastIssues，手动强调前景保留背
 
 固定画布用 CSS aspect-ratio 和 cqw 缩放内容，避免 JS 测量引起重排和 SSR 差异。逐页演示保留页面挂载，非活动页面 inert 且隐藏；连续阅读允许内容增长，窄屏取消画布比例并改成单栏。没有自动播放；快捷键只响应获得焦点的 Deck，编辑和原生交互内容保留各自行为。全屏由用户点击触发，拒绝时提供错误反馈。
 
-打印规则只处理组件本身，不在库样式内写全局 @page。独立 `/slides.html` 示例负责 A4 横向、隐藏自己的工具栏和导出全部页面；应用需要按自己的纸张、内容长度和宿主页结构处理打印。完整 API、限制与可编译示例维护在 `docs/ai.md`。
+SlideReport 是可选的中文报告播放器，内部组合 SlideDeck、Slide、SlideNavigator、SlideTree、SlidePlaybackMenu 和 SlideSubmenu。版式按用途与密度选择，避免页面 ID 专用样式。配置、媒体、引用和自定义图表从 props 传入。每个实例拥有自己的配色、标题字体、目录和播放状态。显式设置 storageKey 才保存偏好，standalone 模式才接管焦点与 URL 片段。
+
+普通 presentation/style.css 不加载报告样式、字体或纸张规则。独立的 presentation/report.css 包含基础幻灯片样式、作用域为 .cake-report 的模板、OFL 字体和具名的 16∶9 打印纸张。浏览器脚本版包含模板样式，使用本地可用字体。独立 `/slides.html` 示例负责 A4 横向、隐藏自己的工具栏和导出全部页面；应用需要按自己的纸张、内容长度和宿主页结构处理打印。完整 API、限制与可编译示例维护在 `docs/ai.md`。
 
 ## 0.4.1 卡片轮廓修正
 

@@ -46,7 +46,10 @@ export default defineConfig(({ mode }) => ({
   ],
   build:
     mode === 'demo'
-      ? { outDir: 'demo-dist', rollupOptions: { input: { gallery: 'index.html', slides: 'slides.html' } } }
+      ? {
+          outDir: 'demo-dist',
+          rollupOptions: { input: { gallery: 'index.html', slides: 'slides.html', report: 'report.html' } },
+        }
       : mode === 'browser'
         ? {
             copyPublicDir: false,

@@ -1,0 +1,442 @@
+.cake-report {
+  .app-shell {
+    --report-motion: cubic-bezier(0.29, 0, 0, 1);
+  }
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    transition-timing-function: var(--report-motion);
+    animation-timing-function: var(--report-motion);
+  }
+  .deck-wrap {
+    width: min(100%, calc((100dvh - 164px) * 16 / 9));
+  }
+  .deck-wrap[data-playback='tree'] {
+    width: min(100%, calc((100dvh - 164px) * 16 / 9 + 224px));
+  }
+  .is-reading .deck-wrap {
+    width: min(100%, 1200px);
+  }
+  .report-navigator {
+    --cake-presentation-ink: var(--ink);
+    --cake-presentation-accent: var(--report-accent-text, var(--accent));
+    --cake-presentation-muted: var(--muted);
+    margin-bottom: 8px;
+  }
+  .tree-layout {
+    display: flex;
+    align-items: flex-start;
+  }
+  .tree-sidebar {
+    --cake-presentation-ink: var(--ink);
+    --cake-presentation-muted: var(--muted);
+    --cake-presentation-accent: var(--report-accent-text, var(--accent));
+    --cake-presentation-accent-soft: var(--soft);
+    --cake-presentation-line: var(--line);
+    --cake-presentation-paper: var(--paper);
+    --cake-slide-tree-max-height: calc(100dvh - 164px);
+    flex: 0 0 min(32%, 232px);
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    &[aria-hidden='true'] {
+      flex-basis: 0;
+    }
+  }
+  .tree-sidebar .cake-slide-tree {
+    margin-right: 12px;
+  }
+  .tree-thumbnail-window {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line);
+    pointer-events: none;
+  }
+  .tree-thumbnail-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font:
+      11px / 1.5 'Segoe UI',
+      'Microsoft YaHei',
+      sans-serif;
+  }
+  .tree-node-number {
+    color: var(--report-accent-text, var(--accent));
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .tree-current {
+    flex: 1;
+    min-width: 0;
+    max-width: calc((100dvh - 164px) * 16 / 9);
+    margin-inline: auto;
+  }
+  .report-controls {
+    margin-top: 12px;
+    color: var(--ink);
+  }
+  .report-controls .cake-slide-deck-button {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+  }
+  .report-counter {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fullscreen-error {
+    color: var(--report-accent-text, var(--accent));
+    font-size: 12px;
+  }
+  .deck-wrap[data-playback]:fullscreen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    padding: 16px;
+    background: var(--workspace);
+    overflow: auto;
+    .tree-layout {
+      width: 100%;
+    }
+    > .presentation-deck {
+      max-width: calc((100dvh - 164px) * 16 / 9);
+      margin-inline: auto;
+    }
+  }
+  .outline-link[data-depth] {
+    padding-left: calc(12px + var(--outline-depth) * 22px);
+  }
+  .outline-link[data-depth] span:first-child {
+    min-width: 44px;
+  }
+  @media (max-width: 700px) {
+    .tree-sidebar {
+      flex-basis: min(34%, 164px);
+      --cake-slide-tree-indent: 10px;
+    }
+    .tree-sidebar .cake-slide-tree {
+      margin-right: 8px;
+    }
+    .tree-thumbnail-caption {
+      font-size: 10px;
+    }
+    .report-controls {
+      gap: 5px;
+    }
+    .report-controls .cake-slide-deck-button {
+      padding-inline: 7px;
+    }
+    .report-counter {
+      font-size: 11px;
+    }
+    .report-session-controls,
+    .presentation-timer {
+      gap: 7px;
+    }
+    .presentation-timer-actions .cake-slide-deck-button {
+      padding-inline: 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tree-layout,
+    .tree-sidebar,
+    .tree-thumbnail {
+      animation: none;
+      transition: none;
+    }
+  }
+  @media print {
+    .tree-sidebar,
+    .report-controls,
+    .fullscreen-error {
+      display: none !important;
+    }
+    .deck-wrap,
+    .deck-wrap[data-playback='tree'],
+    .tree-layout,
+    .tree-current {
+      display: block;
+      width: 100% !important;
+      max-width: none;
+    }
+    .page-note {
+      display: none !important;
+    }
+    .report-menu {
+      display: none !important;
+    }
+    .app-shell {
+      padding: 0;
+      max-width: none;
+      margin: 0;
+    }
+    .presentation-deck {
+      container: cake-deck / inline-size;
+      gap: 0;
+    }
+    .dialog {
+      display: none !important;
+    }
+    .presentation-deck .cake-slide {
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 16/9 !important;
+      overflow: hidden !important;
+    }
+    .presentation-deck .cake-slide-content,
+    .presentation-deck[data-view='document'] .cake-slide-content {
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+    .presentation-deck .cake-slide-deck-page {
+      margin: 0 !important;
+      break-inside: avoid;
+      break-after: page;
+    }
+    .presentation-deck .cake-slide-deck-page:last-child {
+      break-after: auto;
+    }
+    .cake-slide-deck-controls {
+      display: none !important;
+    }
+    * {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .product-image-button img {
+      box-shadow: none;
+    }
+  }
+  .page-note {
+    position: absolute;
+    z-index: 5;
+    box-sizing: border-box;
+    width: clamp(220px, 23cqw, 300px);
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 32px);
+    padding: clamp(14px, 1.6cqw, 22px);
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: #554929;
+    background: #fff3bd;
+    border: 1px solid #e7d998;
+    border-radius: 2px 2px 14px 2px;
+    box-shadow: 2px 6px 18px #56472726;
+    font:
+      clamp(12px, 1.1cqw, 15px)/1.75 'Segoe UI',
+      'Microsoft YaHei',
+      sans-serif;
+    overflow-wrap: anywhere;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    &.is-dragging {
+      box-shadow: 3px 10px 24px #56472736;
+      cursor: grabbing;
+      * {
+        cursor: grabbing;
+      }
+    }
+    .page-note-handle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin: -5px 0 0;
+      padding: 5px 0;
+      background: transparent;
+      border: 0;
+      border-radius: 2px;
+      color: #7e6a37;
+      font:
+        700 13px/1.5 'Segoe UI',
+        'Microsoft YaHei',
+        sans-serif;
+      text-align: left;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      &:active {
+        cursor: grabbing;
+      }
+      &:focus-visible {
+        outline: 2px solid #876b25;
+        outline-offset: 4px;
+      }
+    }
+    .page-note-grip {
+      font-size: 11px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .page-note-title {
+      margin: 3px 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ddcc8b;
+      font-size: 12px;
+      color: #79602f;
+    }
+    .page-note-copy {
+      margin: 0;
+      white-space: pre-line;
+    }
+  }
+  .report-menu .menu-check {
+    float: right;
+    color: var(--report-accent-text, var(--accent));
+  }
+  .report-session-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+  }
+  .presentation-timer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .presentation-timer-actions {
+    display: flex;
+    gap: 4px;
+  }
+  .presentation-timer-actions .cake-slide-deck-button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .presentation-timer-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 123px;
+    font-variant-numeric: tabular-nums;
+  }
+  .presentation-timer-clock strong {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .presentation-timer-limit,
+  .presentation-timer-status {
+    font-size: 10px;
+  }
+  .presentation-timer[data-warning='soon'] {
+    .presentation-timer-clock strong,
+    .presentation-timer-status {
+      color: #916000;
+    }
+  }
+  .presentation-timer[data-warning='over'] {
+    .presentation-timer-clock strong,
+    .presentation-timer-status {
+      color: #ba2445;
+      font-weight: 600;
+    }
+  }
+  .report-menu {
+    --cake-presentation-paper: var(--paper);
+    --cake-presentation-ink: var(--ink);
+    --cake-presentation-line: var(--line);
+    --cake-presentation-accent: var(--report-accent-text, var(--accent));
+    --cake-presentation-accent-soft: var(--soft);
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: 252px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    padding: 7px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 8px 36px #25212a24;
+    font-size: 14px;
+    &:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    button {
+      border: 0;
+      border-radius: 5px;
+      padding: 10px 12px;
+      color: inherit;
+      background: transparent;
+      text-align: left;
+      line-height: 1.4;
+      &:hover,
+      &:focus-visible {
+        background: var(--soft);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--report-accent-text, var(--accent));
+        outline-offset: -2px;
+      }
+    }
+    .menu-divider {
+      border-top: 1px solid var(--line);
+      margin: 5px 6px;
+    }
+    .menu-colors {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+    }
+    .menu-font-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .palette-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-inline: 6px;
+      &[aria-checked='true'] {
+        background: var(--soft);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+    }
+  }
+  @container cake-deck (max-width:640px) {
+    .presentation-deck[data-view='document'] .page-note {
+      position: static;
+      max-width: none;
+      width: 100%;
+      max-height: none;
+      touch-action: auto;
+      cursor: default;
+      order: 1;
+    }
+    .presentation-deck[data-view='document'] .page-note-handle {
+      display: none;
+    }
+    .presentation-deck[data-view='document'] .cake-slide-footer {
+      order: 2;
+    }
+  }
+}

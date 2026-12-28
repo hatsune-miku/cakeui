@@ -1,6 +1,6 @@
 # CakeUI
 
-React 19 组件库，使用 TypeScript 和 SCSS，提供 49 个基础组件、20 个 HTML 幻灯片组件、七种预设和单强调色自定义主题。
+React 19 组件库，使用 TypeScript 和 SCSS，提供 53 个基础组件、21 个 HTML 幻灯片组件、七种预设和单强调色自定义主题。
 
 [Gallery](https://gallery.vanillacake.cn) · [技术文档](https://gallery.vanillacake.cn/?page=docs) · [npm](https://www.npmjs.com/package/@a1knla/cakeui)
 
@@ -32,6 +32,27 @@ export function App() {
 [Gallery 主题设计器](https://gallery.vanillacake.cn/?page=designer) 可以选一个内置配色作为模板，在网页上逐个调整浅色与深色的完整颜色并实时预览。七种内置配色都可导出为 JSON 主题包；主题包可通过 `parseThemePackage` / `serializeThemePackage` 读写，用 `applyThemePackage`、`themePackageToConfig` 或 `<CakeProvider themePackage={pkg}>` 应用。包内同时保存两套模式各 111 个精确 token，解析、应用与存储均不依赖设计器。
 
 HTML 幻灯片使用独立入口 `@a1knla/cakeui/presentation` 和样式 `@a1knla/cakeui/presentation/style.css`，支持固定比例、连续阅读、键盘翻页、全屏和打印。参见[示例](https://gallery.vanillacake.cn/?page=presentation)与[API / 完整代码](docs/ai.md#41-html-幻灯片组件)。
+
+制作年度汇报时，直接传入页面内容即可使用豆沙主题、得意黑标题、页面树、计时器和备注。[示例源码](demo/report.tsx) · [页面类型与交互](docs/ai.md#slidereport)
+
+```tsx
+import { SlideReport } from '@a1knla/cakeui/presentation'
+import '@a1knla/cakeui/presentation/report.css'
+
+export function AnnualReport() {
+  return (
+    <SlideReport
+      standalone
+      period="2027"
+      author="编辑组"
+      pages={[
+        { id: 'intro', type: 'cover', title: '年度回顾', subtitle: '2027' },
+        { id: 'work', type: 'rows', title: '重点工作', rows: [['地图', '标明各个路口的地标。']] },
+      ]}
+    />
+  )
+}
+```
 
 需要把可维护的 React / TypeScript 工程交付为单个离线 HTML，可使用本仓库独立的 [Presentation Toolkit](presentation-toolkit/README.md)。
 

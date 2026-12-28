@@ -18,3 +18,14 @@ export { SlideFigure, type SlideFigureProps } from './components/SlideFigure'
 export { SlideImage, type SlideImageProps } from './components/SlideImage'
 export { SlideQuote, type SlideQuoteProps } from './components/SlideQuote'
 export { SlideCode, type SlideCodeProps } from './components/SlideCode'
+export { SlideReport } from './components/SlideReport'
+export {
+  type SlideReportTheme,
+  type SlideReportFont,
+  type SlideReportSource,
+  type SlideReportPair,
+  type SlideReportTriple,
+  type SlideReportBase,
+  type SlideReportPage,
+  type SlideReportProps,
+} from './components/SlideReport/types'

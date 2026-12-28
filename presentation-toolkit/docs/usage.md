@@ -49,3 +49,7 @@ export function Screenshot() {
 缩略图侧栏可用 `SlideTree` / `SlideTreeItem` 递归组合：children 表示真实父子关系，缩进与连接线展示层级，缩略图随层级逐渐变窄；折叠只改变目录显示，节点 onClick 负责更新应用页码。框架提供焦点移动、自动展开当前节点路径与内部滚动，报告无需将每一层拼成独立栏。
 
 菜单中的字体、配色等二级选项可用 `SlideSubmenu` 包裹原生菜单项；组件处理悬停、点击、键盘进入 / 返回及屏幕边缘避让。宿主管理选择、持久化和整体关闭，并在方向键遍历时只选择属于当前 `role="menu"` 的条目。具体字体资源与许可由演示工程提供，打包器只负责内嵌本地资源。
+
+## 年度汇报
+
+安装包含 SlideReport 的 CakeUI 版本后，可直接复制 [汇报模板](../example/report)，修改 `metadata.json` 的署名和 `pages.json` 的内容。消费工程从 `@a1knla/cakeui/presentation` 导入 SlideReport，从 `@a1knla/cakeui/presentation/report.css` 导入完整报告样式。使用 `<SlideReport standalone pages={pages} />` 即可保留树形播放与打印。工具会将标题字体一并内嵌。图像通过本地 import 或资产映射传入，避免在页面数据里填写依赖站点的绝对路径。

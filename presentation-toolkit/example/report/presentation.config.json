@@ -1,0 +1,12 @@
+{
+  "entry": "main.tsx",
+  "outfile": "report.html",
+  "title": "年度回顾",
+  "lang": "zh-CN",
+  "assets": "assets.json",
+  "editor": {
+    "files": ["pages.json"],
+    "schema": "editor.json",
+    "assetsDirectory": "images"
+  }
+}

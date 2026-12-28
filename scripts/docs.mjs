@@ -204,7 +204,7 @@ CDN：普通 HTML 使用 <link rel="stylesheet" href="https://vanillacake.cn/cak
 
 - [完整技术文档 / Full technical reference](https://gallery.vanillacake.cn/llms-full.txt): UTF-8 text/plain；${components.length} 个组件的 API、默认值、原生属性、ref、交互边界、主题变量、可编译示例和开发验证命令。生成代码前优先读取。
 - [Gallery 阅读页](https://gallery.vanillacake.cn/?page=docs): 同一份全文，可选择复制。
-- [HTML 幻灯片](https://gallery.vanillacake.cn/?page=presentation): 逐页演示、连续阅读、全屏与打印；独立页 /slides.html。
+- [HTML 幻灯片](https://gallery.vanillacake.cn/?page=presentation): 逐页演示、连续阅读、全屏与打印；独立页 /slides.html。年度汇报可使用 SlideReport 和 presentation/report.css，示例 /report.html。
 - [CDN / 外部 script 示例](https://gallery.vanillacake.cn/browser.html): 普通 HTML 使用内置 React 的完整浏览器构建。默认 URL 随稳定发版更新，固定版本使用 releases/<版本>/；manifest.json 记录来源、版本和文件摘要。
 - [源码](https://github.com/hatsune-miku/cakeui): 基础入口 src/index.ts，幻灯片入口 src/presentation/index.ts；Props 在对应 components/*/index.tsx。
 
@@ -216,6 +216,7 @@ CDN：普通 HTML 使用 <link rel="stylesheet" href="https://vanillacake.cn/cak
 - ComboBox accepts option / optgroup. Single selects use a CakeUI list when base-select is unavailable.
 - DatePicker accepts YYYY-MM-DD strings and submits a single date through a native input.
 - No Drawer or SidePanel. Text selection defaults to off. ThemeSettings can enable it across schemes; editors and copyable content retain selection.
+- SlideReport accepts typed pages and optional parentId, author, period and speaker notes. For a standalone report with the embedded title face and print sheet use the presentation/report.css entry instead of style.css.
 - Presentation CSS is independent and scoped. SlideDeck takes Slide children (including arrays/fragments), not a slides data schema. Keyboard navigation is scoped to the focused deck; printing exposes all slides.
 
 完整文档内容指纹（SHA-256）：${fingerprint}

@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "parentField": "parentId",
+  "sectionField": "section",
+  "fields": [
+    {
+      "key": "title",
+      "label": "标题",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "section",
+      "label": "章节",
+      "type": "text"
+    },
+    {
+      "key": "label",
+      "label": "小标题",
+      "type": "text"
+    },
+    {
+      "key": "description",
+      "label": "概述",
+      "type": "textarea"
+    },
+    {
+      "key": "density",
+      "label": "密度",
+      "type": "select",
+      "options": [
+        {
+          "value": "normal",
+          "label": "标准"
+        },
+        {
+          "value": "compact",
+          "label": "紧凑"
+        },
+        {
+          "value": "spacious",
+          "label": "宽松"
+        }
+      ]
+    },
+    {
+      "key": "pageNote",
+      "label": "便签",
+      "type": "textarea"
+    },
+    {
+      "key": "notes",
+      "label": "讲解备注",
+      "type": "textarea"
+    },
+    {
+      "key": "sources",
+      "label": "来源",
+      "type": "list"
+    }
+  ],
+  "types": {
+    "cover": {
+      "label": "封面",
+      "fields": [
+        {
+          "key": "subtitle",
+          "label": "副题",
+          "type": "text"
+        },
+        {
+          "key": "byline",
+          "label": "封面署名",
+          "type": "text"
+        }
+      ]
+    },
+    "part": {
+      "label": "章节索引",
+      "fields": [
+        {
+          "key": "number",
+          "label": "序号",
+          "type": "text"
+        }
+      ]
+    },
+    "agenda": {
+      "label": "目录",
+      "fields": [
+        {
+          "key": "items",
+          "label": "条目",
+          "type": "table",
+          "columns": ["序号", "主题", "说明"]
+        }
+      ]
+    },
+    "chapter": {
+      "label": "分章",
+      "fields": [
+        {
+          "key": "subtitle",
+          "label": "副题",
+          "type": "text"
+        },
+        {
+          "key": "tags",
+          "label": "标签",
+          "type": "list"
+        }
+      ]
+    },
+    "timeline": {
+      "label": "时间线",
+      "fields": [
+        {
+          "key": "lead",
+          "label": "引言",
+          "type": "text"
+        },
+        {
+          "key": "events",
+          "label": "时间线",
+          "type": "table",
+          "columns": ["时间", "标题", "描述"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "quarter": {
+      "label": "分期清单",
+      "fields": [
+        {
+          "key": "rows",
+          "label": "内容",
+          "type": "table",
+          "columns": ["时间", "项目"]
+        },
+        {
+          "key": "highlights",
+          "label": "突出显示",
+          "type": "list"
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "rows": {
+      "label": "分行介绍",
+      "fields": [
+        {
+          "key": "rows",
+          "label": "内容",
+          "type": "table",
+          "columns": ["标题", "内容"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "visual": {
+      "label": "图文",
+      "fields": [
+        {
+          "key": "points",
+          "label": "要点",
+          "type": "table",
+          "columns": ["标题", "说明"]
+        },
+        {
+          "key": "image",
+          "label": "配图",
+          "type": "image",
+          "required": true
+        },
+        {
+          "key": "imageAlt",
+          "label": "图片说明",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "caption",
+          "label": "图注",
+          "type": "text"
+        },
+        {
+          "key": "imageFocus",
+          "label": "突出图片",
+          "type": "boolean"
+        },
+        {
+          "key": "imageCalloutTitle",
+          "label": "标注标题",
+          "type": "text"
+        },
+        {
+          "key": "imageCalloutItems",
+          "label": "标注内容",
+          "type": "list"
+        },
+        {
+          "key": "imageCalloutX",
+          "label": "标注横坐标（百分比）",
+          "type": "text"
+        },
+        {
+          "key": "imageCalloutY",
+          "label": "标注纵坐标（百分比）",
+          "type": "text"
+        }
+      ]
+    },
+    "steps": {
+      "label": "步骤",
+      "fields": [
+        {
+          "key": "lead",
+          "label": "引言",
+          "type": "text"
+        },
+        {
+          "key": "steps",
+          "label": "步骤",
+          "type": "table",
+          "columns": ["序号", "标题", "描述"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "table": {
+      "label": "三列表格",
+      "fields": [
+        {
+          "key": "lead",
+          "label": "引言",
+          "type": "text"
+        },
+        {
+          "key": "headers",
+          "label": "表头",
+          "type": "list"
+        },
+        {
+          "key": "rows",
+          "label": "内容",
+          "type": "table",
+          "columns": ["项目", "内容", "说明"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "compare": {
+      "label": "三列对比",
+      "fields": [
+        {
+          "key": "lead",
+          "label": "引言",
+          "type": "text"
+        },
+        {
+          "key": "headers",
+          "label": "表头",
+          "type": "list"
+        },
+        {
+          "key": "rows",
+          "label": "内容",
+          "type": "table",
+          "columns": ["项目", "方案一", "方案二"]
+        },
+        {
+          "key": "chain",
+          "label": "流程",
+          "type": "table",
+          "columns": ["步骤", "作用"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "talk": {
+      "label": "讲解要点",
+      "fields": [
+        {
+          "key": "lead",
+          "label": "引言",
+          "type": "text"
+        },
+        {
+          "key": "items",
+          "label": "条目",
+          "type": "list"
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "case": {
+      "label": "案例",
+      "fields": [
+        {
+          "key": "symptom",
+          "label": "现象",
+          "type": "text"
+        },
+        {
+          "key": "blocks",
+          "label": "分析",
+          "type": "table",
+          "columns": ["标题", "分析"]
+        },
+        {
+          "key": "boundary",
+          "label": "适用范围",
+          "type": "text"
+        }
+      ]
+    },
+    "works": {
+      "label": "清单",
+      "fields": [
+        {
+          "key": "names",
+          "label": "清单",
+          "type": "list"
+        }
+      ]
+    },
+    "stats": {
+      "label": "数据",
+      "fields": [
+        {
+          "key": "modules",
+          "label": "模块",
+          "type": "list"
+        },
+        {
+          "key": "stats",
+          "label": "数据",
+          "type": "table",
+          "columns": ["数值", "标签", "说明"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "split": {
+      "label": "双栏",
+      "fields": [
+        {
+          "key": "leftTitle",
+          "label": "左标题",
+          "type": "text"
+        },
+        {
+          "key": "leftItems",
+          "label": "左侧要点",
+          "type": "list"
+        },
+        {
+          "key": "rightTitle",
+          "label": "右标题",
+          "type": "text"
+        },
+        {
+          "key": "rightItems",
+          "label": "右侧要点",
+          "type": "list"
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "discussion": {
+      "label": "讨论",
+      "fields": [
+        {
+          "key": "leftTitle",
+          "label": "左标题",
+          "type": "text"
+        },
+        {
+          "key": "leftItems",
+          "label": "左侧要点",
+          "type": "list"
+        },
+        {
+          "key": "rightTitle",
+          "label": "右标题",
+          "type": "text"
+        },
+        {
+          "key": "rightItems",
+          "label": "右侧要点",
+          "type": "list"
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "scope": {
+      "label": "目标",
+      "fields": [
+        {
+          "key": "lead",
+          "label": "引言",
+          "type": "text"
+        },
+        {
+          "key": "targets",
+          "label": "目标",
+          "type": "table",
+          "columns": ["标题", "说明"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "evidence": {
+      "label": "依据",
+      "fields": [
+        {
+          "key": "groups",
+          "label": "分组",
+          "type": "table",
+          "columns": ["标题", "内容"]
+        },
+        {
+          "key": "takeaway",
+          "label": "结论",
+          "type": "text"
+        }
+      ]
+    },
+    "closing": {
+      "label": "收尾",
+      "fields": [
+        {
+          "key": "subtitle",
+          "label": "副题",
+          "type": "text"
+        }
+      ]
+    },
+    "bars": {
+      "label": "堆叠柱图",
+      "fields": [
+        {
+          "key": "unit",
+          "label": "单位",
+          "type": "text"
+        },
+        {
+          "key": "series",
+          "label": "系列名称",
+          "type": "list",
+          "help": "按数据列顺序填写，每列一个名称。"
+        },
+        {
+          "key": "rows",
+          "label": "非负数值",
+          "type": "table",
+          "columns": ["项目", "系列一", "系列二"]
+        },
+        {
+          "key": "caption",
+          "label": "图注",
+          "type": "text"
+        }
+      ]
+    },
+    "trend": {
+      "label": "趋势折线",
+      "fields": [
+        {
+          "key": "unit",
+          "label": "单位",
+          "type": "text"
+        },
+        {
+          "key": "rows",
+          "label": "非负数值",
+          "type": "table",
+          "columns": ["项目", "数值"]
+        },
+        {
+          "key": "caption",
+          "label": "图注",
+          "type": "text"
+        }
+      ]
+    }
+  }
+}

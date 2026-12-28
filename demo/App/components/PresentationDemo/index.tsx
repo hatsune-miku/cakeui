@@ -106,6 +106,11 @@ export function PresentationDemo({
           </button>
         ))}
       </div>
+      {!standalone && (
+        <a className="presentation-demo-link" href="/report.html" target="_blank" rel="noreferrer">
+          年度汇报模板 · 导航、便签与计时
+        </a>
+      )}
       <p className="presentation-demo-help">
         聚焦画布后，用 ← / →、Page Up / Down、空格翻页，Home / End 跳至首尾。窄屏可切换连续阅读。
       </p>

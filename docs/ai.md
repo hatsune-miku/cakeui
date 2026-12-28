@@ -116,7 +116,7 @@ ESM 构建提供 TypeScript 声明，JS 支持 tree-shaking，React / React DOM 
 
 JS 为单个普通脚本，不需要 type=module、import map、另引 React、npm 安装或本地打包。CSS 需单独加载；JS 不自动注入样式。稳定版发布后更新默认地址；`releases/<版本>/cakeui.min.js` 与同目录 CSS 固定版本且不覆盖，预发布版可通过 `next/` 或固定版本路径访问。只使用实际已发布且存在的版本目录，当前预览没有对应的 npm 正式版本目录。
 
-全局对象为 `window.CakeUI`，经典脚本内也可直接用 CakeUI。53 个基础组件位于 CakeUI.Button 等顶层，20 个幻灯片组件位于 CakeUI.presentation，主题计算与配置函数位于 CakeUI.theme。React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX，希望写 JSX 时预先编译，不要求运行时 Babel。
+全局对象为 `window.CakeUI`，经典脚本内也可直接用 CakeUI。53 个基础组件位于 CakeUI.Button 等顶层，21 个幻灯片组件位于 CakeUI.presentation，主题计算与配置函数位于 CakeUI.theme。React 为 CakeUI.React，挂载函数为 CakeUI.createRoot，源码版本为 CakeUI.version。所有 Props 和事件与对应 ESM 组件相同，使用 React.createElement 表达 JSX 的同一棵元素树。浏览器不会直接执行 JSX / TSX，希望写 JSX 时预先编译，不要求运行时 Babel。
 
 #### CDN：基础组件
 
@@ -657,9 +657,61 @@ onClick 先执行；未 preventDefault 时通过内部 context 请求关闭菜�
 
 ## 4.1 HTML 幻灯片组件
 
-本节的 20 个组件及其 Props 均从 `@a1knla/cakeui/presentation` 导入，不从基础入口导出。它们为排版、逐页演示和讲义阅读提供 UI，不包含编辑器、Markdown 解析、自动图表、远程字体、自动播放、演讲者备注窗口或 RN 实现。内容通过 JSX 组合；原生 DOM 属性、事件和 React 19 ref 指向各组件的外层元素，下面明确列出的属性替代对应原生属性。
+本节的 21 个组件及其 Props 均从 `@a1knla/cakeui/presentation` 导入，不从基础入口导出。它们为排版、逐页演示和讲义阅读提供 UI，不包含编辑器、Markdown 解析、远程字体、自动播放、演讲者备注窗口或 RN 实现。内容通过 JSX 组合；除 SlideReport 以外，原生 DOM 属性、事件和 React 19 ref 指向各组件的外层元素，下面明确列出的属性替代对应原生属性。
 
-Gallery：`/?page=presentation`；独立示例：`/slides.html`，可接受 `theme=blue|pink|gold`、`mode=light|dark|system` 查询参数。这些路由和参数属于示例站点，库不读写 URL 或 localStorage。
+Gallery：`/?page=presentation`；独立示例：`/slides.html`，可接受 `theme=blue|pink|gold`、`mode=light|dark|system` 查询参数。这些路由和参数属于示例站点。SlideReport 的可选 URL 与存储行为见下文。
+
+### SlideReport
+
+中文汇报播放器，基于 SlideDeck。独立示例见 `/report.html` 与 `demo/report.tsx`。报告只需导入 `presentation/report.css`，它包含基础幻灯片样式、豆沙主题、得意黑 Smiley Sans 字体和 16∶9 打印规则。普通 `presentation/style.css` 不含报告扩展。经典脚本版的完整 CSS 包含报告版式，标题字体取决于本机字库，纸张由宿主指定。
+
+```tsx example=slide-report
+import { createRoot } from 'react-dom/client'
+
+import { SlideReport, type SlideReportPage } from '@a1knla/cakeui/presentation'
+import '@a1knla/cakeui/presentation/report.css'
+
+const pages: SlideReportPage[] = [
+  { id: 'start', type: 'cover', title: '年度回顾', subtitle: '2027', pageNote: '先请大家看地图。' },
+  {
+    id: 'routes',
+    type: 'rows',
+    section: '路线设计',
+    title: '步行路线',
+    label: '春季试走',
+    rows: [
+      ['起点', '从车站东口出发。'],
+      ['终点', '步行至图书馆。'],
+    ],
+    notes: '解释为什么调整起点。',
+    sources: [{ title: '试走记录' }],
+  },
+  {
+    id: 'detail',
+    parentId: 'routes',
+    type: 'table',
+    title: '路线对照',
+    headers: ['路段', '参照物'],
+    rows: [
+      ['车站', '天桥'],
+      ['河岸', '红砖塔'],
+    ],
+  },
+  { id: 'end', type: 'closing', title: '谢谢' },
+]
+
+createRoot(document.getElementById('app')!).render(
+  <SlideReport standalone storageKey="walk-2027" pages={pages} period="2027" author="编辑组" role="路线设计" />
+)
+```
+
+- `pages` 是只读的 SlideReportPage 数组。各页必填唯一非空 `id`、`title` 和 `type`。用 `parentId` 指向上级，可多层嵌套。同层按输入顺序排列。重复 ID、缺失父页或循环会抛错。平铺播放、阅读、目录和打印按树的先序遍历，主线页码只统计根页面。
+- `title` 提供无障碍名称，默认取首页标题。`period`、`author` 和 `role` 控制顶栏、封面和收尾署名。`className` 作用在组件外层。每页可选 `section`、`label`、`project`、`description`、`accentTitle`、`evidenceNote` 和 `className`。长内容可尝试 `density="compact"`，也可选 normal 或 spacious。版式不会自动缩小长文，请在目标视口预览。
+- `type` 可选 cover、agenda、quarter、part、chapter、timeline、visual、steps、compare、table、case、talk、works、rows、stats、split、discussion、scope、closing、evidence、trend、bars、chart 和 custom。具体字段见 SlideReportPage。rows 接受标题与说明的二元组，table 接受 headers 与单元格数组。trend 用 rows 传入 [短标签, 数值]，bars 用 rows 传入 [短标签, 数值一, 数值二, …]，series 按列命名，最多四个系列。图表接受非负数或对应数字字符串，可指定 unit 和 caption，窄屏阅读会显示逐项数据表。建议每页不超过 12 个短标签。chart 接收外部绘制的 React 节点。custom 的 content 可嵌入任意 JSX，hideHeader 可隐藏统一页标题。
+- visual 页面通过 `image` 传入本地图片 URL 或 `assets` 中的键，`imageAlt` 必填，支持点击放大和可选标注。`pageNote` 是可拖动便签，手柄聚焦后方向键微调、Shift 加速、Home 复位。演讲说明 `notes` 与引用 `sources` 从“当前页来源”查看。引用可用对象或根级 sources 映射中的键。
+- `standalone` 默认为 false。启用后接管初始焦点和 URL 片段，按页 ID 定位，优先于 `defaultPageId`。打印使用命名纸张 320mm × 180mm 并隐藏控件和便签。嵌入网页时默认保留宿主的路由、边距和焦点。`onPageChange(id)` 在初次定位和当前页改变时触发。
+- `defaultPlayback` 默认 tree，另可选 flat。`defaultTheme` 默认 dousha，另可选 blue、pink、gold。`defaultTitleFont` 默认 smiley，另可选 original。`defaultNotesVisible` 默认 true，进入全屏会收起便签。计时器 `timerMinutes` 默认 20，传 false 可关闭。可选 `storageKey` 为每份报告设置不同的键，配色、字体、播放方式和便签位置存于 localStorage，计时存于 sessionStorage。无键或浏览器禁用存储时仍可操作。
+- 右键或 Shift + F10 打开菜单，触屏用顶部演示菜单。左右、Page Up / Down、Shift + 空格与空格在同层翻页，Home / End 到同层首尾，上下沿树遍历。平铺模式逐页经过全部子页。窄屏默认连续阅读。树形侧栏展示静态缩略图，交互控件在主画布上使用。
 
 ### SlideDeck
 

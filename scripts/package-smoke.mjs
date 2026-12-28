@@ -26,7 +26,14 @@ assert(result[0].files.some((file) => file.path === 'dist/index.d.ts'))
 for (const name of ['index.js', 'index.d.ts']) {
   assert(result[0].files.some((file) => file.path === `dist/theme/${name}`))
 }
-for (const name of ['index.js', 'index.d.ts', 'style.css']) {
+for (const name of [
+  'index.js',
+  'index.d.ts',
+  'style.css',
+  'report.css',
+  'fonts/SmileySans-Oblique.woff2',
+  'fonts/OFL.txt',
+]) {
   assert(result[0].files.some((file) => file.path === `dist/presentation/${name}`))
 }
 for (const name of ['cakeui.min.js', 'cakeui.css', 'global.d.ts']) {
@@ -78,7 +85,8 @@ assert.equal(typeof browserGlobal.theme.applyThemePackage, 'function')
 assert.equal(browserGlobal.theme.parseThemePackage(browserGlobal.theme.getBuiltInThemePackage('flame')).name, 'Flame')
 assert.equal(typeof browserGlobal.createRoot, 'function')
 assert.equal(typeof browserGlobal.React.useState, 'function')
-assert.equal(Object.keys(browserGlobal.presentation).length, 20)
+assert.equal(Object.keys(browserGlobal.presentation).length, 21)
+assert.equal(typeof browserGlobal.presentation.SlideReport, 'function')
 assert.equal(typeof browserGlobal.presentation.SlideNavigator, 'function')
 assert.equal(typeof browserGlobal.presentation.SlidePlaybackMenu, 'function')
 assert.equal(typeof browserGlobal.presentation.SlideSubmenu, 'function')
@@ -109,6 +117,11 @@ const presentationCss = readFileSync(
   'utf8'
 )
 assert.match(presentationCss, /\.cake-slide-deck/)
+assert.doesNotMatch(presentationCss, /SmileySans|\.cake-report/)
+const reportCss = readFileSync(resolve(consumer, 'node_modules/@a1knla/cakeui/dist/presentation/report.css'), 'utf8')
+assert.match(reportCss, /SmileySans-Oblique\.woff2/)
+assert.match(reportCss, /\.cake-report/)
+assert.match(reportCss, /SIL OPEN FONT LICENSE/)
 assert(
   !presentationCss.includes(':root') && !presentationCss.includes('.cake-button') && !presentationCss.includes('@page'),
   'Presentation CSS must not include base resets, UI styles, or global print paper rules.'
@@ -166,10 +179,11 @@ writeFileSync(
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as presentation from '@a1knla/cakeui/presentation'
 import assert from 'node:assert/strict'
-assert.equal(Object.keys(presentation).length, 20)
+assert.equal(Object.keys(presentation).length, 21)
 assert.match(renderToStaticMarkup(createElement(presentation.SlideDeck, null, createElement(presentation.Slide, null, 'Hello slides'))), /cake-slide-deck/)
+assert.match(renderToStaticMarkup(createElement(presentation.SlideReport, {pages:[{id:'intro',type:'cover',title:'Report'}]})),/cover-main/)
 assert.equal(presentation.CakeProvider, undefined)
-console.log('All 20 presentation exports load independently; server rendering works.')
+console.log('All 21 presentation exports load independently; server rendering works.')
 `
 )
 execFileSync(process.execPath, [resolve(consumer, 'presentation-ssr.mjs')], { cwd: consumer, stdio: 'inherit' })
@@ -182,8 +196,12 @@ writeFileSync(
   '<!doctype html><html><body><div id="app"></div><script type="module" src="/presentation.tsx"></script></body></html>'
 )
 writeFileSync(
+  resolve(consumer, 'report.html'),
+  '<!doctype html><html><body><div id="app"></div><script type="module" src="/docs-slide-report.tsx"></script></body></html>'
+)
+writeFileSync(
   resolve(consumer, 'vite.config.mjs'),
-  'export default { build: { outDir: "build", rollupOptions: { input: { main: "index.html", slides: "slides.html" } } } }'
+  'export default { build: { outDir: "build", rollupOptions: { input: { main: "index.html", slides: "slides.html",report:"report.html" } } } }'
 )
 execFileSync(
   process.execPath,
