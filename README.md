@@ -33,7 +33,7 @@ export function App() {
 
 HTML 幻灯片使用独立入口 `@a1knla/cakeui/presentation` 和样式 `@a1knla/cakeui/presentation/style.css`，支持固定比例、连续阅读、键盘翻页、全屏和打印。参见[示例](https://gallery.vanillacake.cn/?page=presentation)与[API / 完整代码](docs/ai.md#41-html-幻灯片组件)。
 
-制作年度汇报时，直接传入页面内容即可使用豆沙主题、得意黑标题、页面树、计时器和备注。[示例源码](demo/report.tsx) · [页面类型与交互](docs/ai.md#slidereport)
+从 0.11.0 起，制作年度汇报时可以给 SlideReport 传入页面内容，直接使用豆沙主题、得意黑标题、页面树、计时器和备注。[示例源码](demo/report.tsx) · [页面类型与交互](docs/ai.md#slidereport)
 
 ```tsx
 import { SlideReport } from '@a1knla/cakeui/presentation'

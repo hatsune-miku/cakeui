@@ -6,7 +6,7 @@
 
 ## 包入口
 
-基础入口 `@a1knla/cakeui` / `@a1knla/cakeui/style.css`、Web 幻灯片入口 `@a1knla/cakeui/presentation` / `@a1knla/cakeui/presentation/style.css` 与纯主题入口 `@a1knla/cakeui/theme` 在同一个 tgz 中。theme 不依赖 React；无需注册额外 npm 包，没有 RN 入口。presentation、theme、ThemeSettings 和浏览器 IIFE 从 0.4.0 起提供，浏览器产物随 npm 版本同步部署。
+基础入口 `@a1knla/cakeui` / `@a1knla/cakeui/style.css`、Web 幻灯片入口 `@a1knla/cakeui/presentation` / `@a1knla/cakeui/presentation/style.css` 与纯主题入口 `@a1knla/cakeui/theme` 在同一个 tgz 中。theme 不依赖 React；无需注册额外 npm 包，没有 RN 入口。presentation、theme、ThemeSettings 和浏览器 IIFE 从 0.4.0 起提供，浏览器产物随 npm 版本同步部署。自 0.11.0 起，汇报播放器 SlideReport 从 presentation 入口导出。`@a1knla/cakeui/presentation/report.css` 包含基础幻灯片样式与汇报版式，配套的得意黑字体和 OFL 许可随包分发。
 
 包验证检查三个 ESM 入口、严格类型、原生 ref、SSR、独立样式消费以及浏览器 IIFE 和全局类型。`dist/browser/cakeui.min.js` 内置 React / React DOM、基础组件、presentation 和 CakeUI.theme，`dist/browser/cakeui.css` 为对应完整样式；二者包含在同一个 npm tgz 中。普通分支提交不会发布 npm，需要按后文版本与 tag 流程发布。
 

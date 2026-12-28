@@ -1,6 +1,6 @@
 # CakeUI
 
-> React + TypeScript + SCSS UI components. Native HTML props, composable JSX children. Default blue theme. Author: hatsune-miku. Version: 0.10.0.
+> React + TypeScript + SCSS UI components. Native HTML props, composable JSX children. Default blue theme. Author: hatsune-miku. Version: 0.11.0.
 
 安装：npm install @a1knla/cakeui。需要 React / React DOM 19+。基础组件显式导入 @a1knla/cakeui/style.css；HTML 幻灯片从 @a1knla/cakeui/presentation 导入，样式为 @a1knla/cakeui/presentation/style.css。纯主题接口从 @a1knla/cakeui/theme 导入，不依赖 React。presentation、theme 和 ThemeSettings 从 0.4.0 起提供；presentation 是同包的 Web 子入口，不是 RN 包。包名包含 @a1knla/ scope，品牌名和 GitHub 仓库仍为 CakeUI / cakeui。不要凭其他 UI 库的习惯猜测 API。
 
@@ -25,4 +25,4 @@ CDN：普通 HTML 使用 <link rel="stylesheet" href="https://vanillacake.cn/cak
 - SlideReport accepts typed pages and optional parentId, author, period and speaker notes. For a standalone report with the embedded title face and print sheet use the presentation/report.css entry instead of style.css.
 - Presentation CSS is independent and scoped. SlideDeck takes Slide children (including arrays/fragments), not a slides data schema. Keyboard navigation is scoped to the focused deck; printing exposes all slides.
 
-完整文档内容指纹（SHA-256）：187f9273ca73169f3dfd11fdd597b735de532c6f1182f6c41d1920ea784fc13f
+完整文档内容指纹（SHA-256）：c9186fcf2e6d25f50ff9edec6e1b8247ae90498fe6527d9d33f21e6d3be68aea

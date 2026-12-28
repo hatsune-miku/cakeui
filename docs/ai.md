@@ -44,7 +44,7 @@ CakeUI 使用 React、TypeScript 和 SCSS，组件保留原生 HTML 结构和事
 
 两种方式使用相同的组件 Props、原生事件和 children 组合规则。CDN 版本只改变加载方式，不额外提供 slides 编辑器或数据格式。下面分别给出基础组件和 presentation 示例。
 
-版本要求：presentation、theme 子入口、ThemeSettings 和浏览器 IIFE 从 `0.4.0` 起提供；主题包 API、主题设计器及内置蓝 / 金选中控件前景修正从 `0.10.0` 起提供。`CakeUI.version` 表示构建版本；`https://vanillacake.cn/cakeui-dist/manifest.json` 记录来源、版本和文件摘要，稳定发布的 source 为 npm。固定版本地址为 `https://vanillacake.cn/cakeui-dist/releases/0.4.0/`，追加 `cakeui.min.js` 或 `cakeui.css`。
+版本要求：presentation、theme 子入口、ThemeSettings 和浏览器 IIFE 从 `0.4.0` 起提供；主题包 API、主题设计器及内置蓝 / 金选中控件前景修正从 `0.10.0` 起提供。使用 SlideReport 与 `@a1knla/cakeui/presentation/report.css` 需要 `0.11.0` 或更高版本。`CakeUI.version` 表示构建版本；`https://vanillacake.cn/cakeui-dist/manifest.json` 记录来源、版本和文件摘要，稳定发布的 source 为 npm。固定版本地址为 `https://vanillacake.cn/cakeui-dist/releases/0.4.0/`，追加 `cakeui.min.js` 或 `cakeui.css`。
 
 ### 通过 npm 使用
 
