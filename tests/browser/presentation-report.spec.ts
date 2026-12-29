@@ -84,7 +84,14 @@ test('report menus, timer, notes, image and fullscreen stay usable together', as
   await expect(handle).toHaveCount(0)
   await choose(page, '金色')
   await choose(page, '标题字体')
+  const smiley = page.getByRole('menuitemradio', { name: /得意黑/ })
+  await expect(smiley).toHaveAttribute('aria-checked', 'true')
+  await expect(smiley.locator('[data-font-preview]')).toHaveCSS('font-family', /Smiley Sans/)
   await page.getByRole('menuitemradio', { name: /原字体/ }).click()
+  await expect(page.locator('.cake-slide-deck-page[data-active=true] .cake-slide-title').first()).not.toHaveCSS(
+    'font-family',
+    /Smiley Sans/
+  )
   await page.reload()
   await expect(page.locator('.cake-report')).toHaveAttribute('data-report-theme', 'gold')
   await expect(page.locator('.cake-report')).toHaveAttribute('data-report-title-font', 'original')

@@ -1,14 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
 
+import { TitleFontMenu } from './TitleFontMenu'
 import type { SlideReportTheme as Palette, SlideReportFont as TitleFont } from './types'
 
 import { type SlidePlayback, SlidePlaybackMenu } from '../SlidePlaybackMenu'
-import { SlideSubmenu } from '../SlideSubmenu'
 
-const titleFonts: { id: TitleFont; label: string }[] = [
-  { id: 'original', label: '原字体' },
-  { id: 'smiley', label: 'smiley-sans' },
-]
 export interface MenuPoint {
   x: number
   y: number
@@ -163,23 +159,7 @@ export function ReportMenu({
         ))}
       </div>
       <div role="separator" className="menu-divider" />
-      <SlideSubmenu label="标题字体" menuLabel="标题字体" backLabel="返回演示菜单">
-        {titleFonts.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            role="menuitemradio"
-            aria-checked={titleFont === item.id}
-            className="menu-font-option"
-            onClick={() => act(() => onTitleFont(item.id))}
-          >
-            {item.label}
-            <span className="menu-check" aria-hidden="true">
-              {titleFont === item.id ? '✓' : ''}
-            </span>
-          </button>
-        ))}
-      </SlideSubmenu>
+      <TitleFontMenu value={titleFont} onSelect={(font) => act(() => onTitleFont(font))} />
       <div role="separator" className="menu-divider" />
       <button type="button" role="menuitem" onClick={() => act(() => requestAnimationFrame(() => window.print()))}>
         打印 / PDF

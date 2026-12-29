@@ -1,0 +1,20 @@
+.cake-slide-submenu-trigger .title-font-current {
+  margin-inline-start: 12px;
+  font-size: 0.9em;
+  color: var(--cake-presentation-muted, currentColor);
+}
+.cake-slide-submenu-popup.title-font-options {
+  width: 212px;
+  .menu-font-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+.title-font-options [data-font-preview='smiley'] {
+  font-family: 'Smiley Sans', sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 1.15em;
+}

@@ -6,10 +6,11 @@ import { PageBody } from './PageBody'
 import { PageNote } from './PageNote'
 import { PresentationTimer } from './PresentationTimer'
 import { type MenuPoint, ReportMenu } from './ReportMenu'
+import { titleFonts } from './TitleFontMenu'
 import { TreeNavigation } from './TreeNavigation'
 import { usePreference } from './preferences'
 import { buildTree, layerNavigation, treeNumber } from './tree'
-import type { SlideReportFont, SlideReportProps, SlideReportTheme } from './types'
+import type { SlideReportProps, SlideReportTheme } from './types'
 
 import { Slide } from '../Slide'
 import { SlideDeck } from '../SlideDeck'
@@ -18,7 +19,6 @@ import { SlideNavigator } from '../SlideNavigator'
 import type { SlidePlayback } from '../SlidePlaybackMenu'
 
 const palettes: SlideReportTheme[] = ['blue', 'pink', 'gold', 'dousha']
-const fonts: SlideReportFont[] = ['original', 'smiley']
 const modes: SlidePlayback[] = ['flat', 'tree']
 
 export function SlideReport(props: SlideReportProps) {
@@ -55,7 +55,7 @@ function Report({
   const id = useId()
   const [playback, setPlayback] = usePreference(prefix, 'playback', defaultPlayback, modes)
   const [palette, setPalette] = usePreference(prefix, 'palette', defaultTheme, palettes)
-  const [titleFont, setTitleFont] = usePreference(prefix, 'font', defaultTitleFont, fonts)
+  const [titleFont, setTitleFont] = usePreference(prefix, 'font', defaultTitleFont, titleFonts)
   const [reading, setReading] = useState(false)
   const [ready, setReady] = useState(false)
   const [canFullscreen, setCanFullscreen] = useState(false)

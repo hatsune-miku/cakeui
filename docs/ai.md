@@ -659,7 +659,7 @@ onClick 先执行；未 preventDefault 时通过内部 context 请求关闭菜�
 
 本节的 21 个组件及其 Props 均从 `@a1knla/cakeui/presentation` 导入，不从基础入口导出。它们为排版、逐页演示和讲义阅读提供 UI，不包含编辑器、Markdown 解析、远程字体、自动播放、演讲者备注窗口或 RN 实现。内容通过 JSX 组合；除 SlideReport 以外，原生 DOM 属性、事件和 React 19 ref 指向各组件的外层元素，下面明确列出的属性替代对应原生属性。
 
-Gallery：`/?page=presentation`；独立示例：`/slides.html`，可接受 `theme=blue|pink|gold`、`mode=light|dark|system` 查询参数。这些路由和参数属于示例站点。SlideReport 的可选 URL 与存储行为见下文。
+Gallery：`/?page=presentation`；独立示例：`/slides.html`，可接受 `theme=blue|pink|gold`、`mode=light|dark|system` 查询参数。在这两个示例的工具栏可选「原字体」或「得意黑」，也可右键画布或聚焦后按 Shift + F10，在「标题字体」子菜单中切换。示例站点会在本地记住选择。普通 SlideDeck 保持宿主的右键行为。SlideReport 的可选 URL 与存储行为见下文。
 
 ### SlideReport
 

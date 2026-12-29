@@ -1,8 +1,13 @@
 import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { MenuContext } from './context'
 
 import { cx } from '../../utils'
+
+function MenuLayer({ host, children }: { host?: Element; children: ReactNode }) {
+  return host ? createPortal(children, host) : children
+}
 
 export interface ContextMenuProps extends ComponentPropsWithoutRef<'div'> {
   menu: ReactNode
@@ -24,7 +29,7 @@ export function ContextMenu({
   const container = useRef<HTMLDivElement>(null)
   const popup = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
-  const [point, setPoint] = useState<{ x: number; y: number; focusFirst: boolean } | null>(null)
+  const [point, setPoint] = useState<{ x: number; y: number; focusFirst: boolean; host?: Element } | null>(null)
   const [pressed, setPressed] = useState(false)
   const gesture = useRef({ pressed: false, suppressContextMenu: false })
   const search = useRef({ text: '', time: 0 })
@@ -41,7 +46,10 @@ export function ContextMenu({
         document.activeElement instanceof HTMLElement && document.activeElement !== document.body
           ? document.activeElement
           : container.current
-    setPoint({ x, y, focusFirst })
+    // The browser makes siblings of a fullscreen descendant inert, including popovers.
+    const fullscreen = container.current?.ownerDocument.fullscreenElement
+    const host = fullscreen && container.current?.contains(fullscreen) ? fullscreen : undefined
+    setPoint({ x, y, focusFirst, host })
   }
   useEffect(() => {
     function cancelPress() {
@@ -135,10 +143,12 @@ export function ContextMenu({
       )
         dismiss()
     }
+    document.addEventListener('fullscreenchange', dismiss)
     window.addEventListener('resize', dismiss)
     document.addEventListener('scroll', scroll, true)
     return () => {
       if (element.isConnected && element.matches(':popover-open')) element.hidePopover()
+      document.removeEventListener('fullscreenchange', dismiss)
       window.removeEventListener('resize', dismiss)
       document.removeEventListener('scroll', scroll, true)
     }
@@ -192,65 +202,68 @@ export function ContextMenu({
     >
       {children}
       <MenuContext.Provider value={close}>
-        <div
-          id={id}
-          ref={popup}
-          // Linux can dispatch contextmenu before pointerup; an auto popover
-          // would immediately light-dismiss on that same opening gesture.
-          popover="manual"
-          role="menu"
-          aria-label={menuLabel}
-          tabIndex={-1}
-          className="cake-contextmenu-popup"
-          onToggle={(event) => {
-            if (event.newState === 'closed' && !event.currentTarget.matches(':popover-open')) {
-              gesture.current.pressed = false
-              setPressed(false)
-              setPoint(null)
-            }
-          }}
-          onKeyDown={(event) => {
-            const items = Array.from(
-              event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
-            )
-            const current = items.indexOf(document.activeElement as HTMLButtonElement)
-            if (event.key === 'Escape' || event.key === 'Tab') {
-              event.preventDefault()
-              event.stopPropagation()
-              close()
-              return
-            }
-            if (!items.length) return
-            if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-              event.preventDefault()
-              const index =
-                event.key === 'Home'
-                  ? 0
-                  : event.key === 'End'
-                    ? items.length - 1
-                    : current < 0
-                      ? event.key === 'ArrowDown'
-                        ? 0
-                        : items.length - 1
-                      : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
-              items[index].focus()
-            } else if (
-              event.key.length === 1 &&
-              event.key !== ' ' &&
-              !event.ctrlKey &&
-              !event.metaKey &&
-              !event.altKey
-            ) {
-              search.current.text = Date.now() - search.current.time > 600 ? event.key : search.current.text + event.key
-              search.current.time = Date.now()
-              const query = search.current.text.toLocaleLowerCase()
-              const ordered = [...items.slice(current + 1), ...items.slice(0, current + 1)]
-              ordered.find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(query))?.focus()
-            }
-          }}
-        >
-          {menu}
-        </div>
+        <MenuLayer host={point?.host}>
+          <div
+            id={id}
+            ref={popup}
+            // Linux can dispatch contextmenu before pointerup; an auto popover
+            // would immediately light-dismiss on that same opening gesture.
+            popover="manual"
+            role="menu"
+            aria-label={menuLabel}
+            tabIndex={-1}
+            className="cake-contextmenu-popup"
+            onToggle={(event) => {
+              if (event.newState === 'closed' && !event.currentTarget.matches(':popover-open')) {
+                gesture.current.pressed = false
+                setPressed(false)
+                setPoint(null)
+              }
+            }}
+            onKeyDown={(event) => {
+              const items = Array.from(
+                event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
+              )
+              const current = items.indexOf(document.activeElement as HTMLButtonElement)
+              if (event.key === 'Escape' || event.key === 'Tab') {
+                event.preventDefault()
+                event.stopPropagation()
+                close()
+                return
+              }
+              if (!items.length) return
+              if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+                event.preventDefault()
+                const index =
+                  event.key === 'Home'
+                    ? 0
+                    : event.key === 'End'
+                      ? items.length - 1
+                      : current < 0
+                        ? event.key === 'ArrowDown'
+                          ? 0
+                          : items.length - 1
+                        : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+                items[index].focus()
+              } else if (
+                event.key.length === 1 &&
+                event.key !== ' ' &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey
+              ) {
+                search.current.text =
+                  Date.now() - search.current.time > 600 ? event.key : search.current.text + event.key
+                search.current.time = Date.now()
+                const query = search.current.text.toLocaleLowerCase()
+                const ordered = [...items.slice(current + 1), ...items.slice(0, current + 1)]
+                ordered.find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(query))?.focus()
+              }
+            }}
+          >
+            {menu}
+          </div>
+        </MenuLayer>
       </MenuContext.Provider>
     </div>
   )
