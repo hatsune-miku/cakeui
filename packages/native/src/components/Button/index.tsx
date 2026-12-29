@@ -32,8 +32,8 @@ export function Button({
           backgroundColor:
             variant === 'primary'
               ? state.pressed
-                ? colors.accentHover
-                : colors.accent
+                ? colors.primaryActive
+                : colors.primary
               : variant === 'ghost'
                 ? state.pressed
                   ? colors.control

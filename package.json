@@ -1,6 +1,6 @@
 {
   "name": "@a1knla/cakeui",
-  "version": "0.11.0",
+  "version": "1.0.0",
   "description": "React UI components with TypeScript, SCSS, and configurable themes.",
   "type": "module",
   "author": "hatsune-miku",
@@ -68,7 +68,7 @@
     "test:package": "npm run docs:check && npm run build && node scripts/package-smoke.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run docs:check && npm run typecheck && npm test && npm run test:release && npm run build && npm run build:demo && npm run format:check",
+    "check": "npm run docs:check && npm run native:tokens:check && npm run typecheck && npm test && npm run test:release && npm run build && npm run build:demo && npm run format:check",
     "prepack": "npm run docs:check && npm run build",
     "native:tokens": "node scripts/native-tokens.mjs",
     "native:tokens:check": "node scripts/native-tokens.mjs --check"
@@ -79,6 +79,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
+    "@chinese-fonts/hcqyt": "2.0.0",
+    "@fontsource-variable/fredoka": "6.0.0",
     "@playwright/test": "^1.56.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",

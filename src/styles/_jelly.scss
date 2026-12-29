@@ -1,0 +1,1229 @@
+// Special edition for theme="jelly". Generated tokens supply its colors, outlines and popup shadow; this
+// layer adds the cartoon shape, round type and springy motion. The scope stops at nested providers with
+// another theme, and browsers without @scope still get a complete palette on the standard shapes.
+
+// Damped springs sampled into linear(): the first is loose (about 23% overshoot), the second settles calmly.
+$spring: linear(
+  0,
+  0.096,
+  0.324,
+  0.6,
+  0.857,
+  1.056,
+  1.18,
+  1.231,
+  1.223,
+  1.178,
+  1.115,
+  1.052,
+  1,
+  0.965,
+  0.948,
+  0.946,
+  0.954,
+  0.968,
+  0.983,
+  0.996,
+  1.006,
+  1.011,
+  1.013,
+  1.012,
+  1.009,
+  1.005,
+  1.002,
+  1
+);
+$spring-soft: linear(
+  0,
+  0.048,
+  0.166,
+  0.319,
+  0.482,
+  0.636,
+  0.771,
+  0.881,
+  0.964,
+  1.023,
+  1.059,
+  1.078,
+  1.084,
+  1.08,
+  1.07,
+  1.057,
+  1.043,
+  1.031,
+  1.019,
+  1.01,
+  1.003,
+  0.998,
+  0.995,
+  0.993,
+  0.994,
+  0.996,
+  0.998,
+  1
+);
+$star: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+
+@mixin night {
+  --cake-jelly-drop: #0b0819;
+  --cake-jelly-stitch: var(--cake-line);
+  --cake-jelly-blob-a: #2d2160;
+  --cake-jelly-blob-b: #123a45;
+  --cake-jelly-blob-c: #3b2f14;
+  --cake-jelly-wave: #23a99e;
+  --cake-jelly-wave-light: #35c2b6;
+}
+
+@scope (.cake-theme[data-theme='jelly']) to (.cake-theme:not([data-theme='jelly'])) {
+  :scope[data-theme] {
+    --cake-jelly-star: #f6c33b;
+    --cake-jelly-star-edge: #d99a12;
+    --cake-jelly-drop: #c4b2f6;
+    --cake-jelly-stitch: #c4b2f6;
+    --cake-jelly-blob-a: #e6dcff;
+    --cake-jelly-blob-b: #d3f3f4;
+    --cake-jelly-blob-c: #fff1c9;
+    --cake-jelly-wave: #0b938a;
+    --cake-jelly-wave-light: #20aca2;
+    --cake-radius-small: 18px;
+    --cake-radius-medium: 26px;
+    --cake-radius-large: 36px;
+    --cake-radius-dialog: 40px;
+    --cake-radius-item: 18px;
+    --cake-control-height: 48px;
+    --cake-font:
+      'Fredoka Variable', 'Fredoka', '寒蝉全圆体', 'Yuanti SC', ui-rounded, 'SF Pro Rounded', 'HarmonyOS Sans SC',
+      'MiSans', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'DengXian', system-ui,
+      sans-serif;
+    --cake-button-gap: 9px;
+    --cake-button-padding: 8px 22px;
+    --cake-button-weight: 600;
+    --cake-input-padding: 9px 18px;
+    --cake-input-focus-width: 3px;
+    --cake-card-gap: 20px;
+    --cake-checkbox-size: 28px;
+    --cake-progress-height: 22px;
+    --cake-progress-track: var(--cake-accent-soft);
+    --cake-log-gap: 4px;
+    --cake-log-padding: 18px;
+    --cake-log-font-size: 14px;
+    --cake-tip-padding: 12px 18px;
+    --cake-tip-width: 340px;
+    --cake-tip-font-size: 15px;
+    --cake-tip-offset: 16px;
+    --cake-help-size: 28px;
+    --cake-help-font-size: 16px;
+    --cake-help-background: var(--cake-accent-soft);
+    --cake-help-color: var(--cake-accent-ink);
+    --cake-fast: 420ms;
+    --cake-normal: 560ms;
+    --cake-slow: 680ms;
+    --cake-ease: #{$spring};
+    --cake-jelly-soft: #{$spring-soft};
+    font-size: 16px;
+    line-height: 1.6;
+    background:
+      radial-gradient(38rem 26rem at 8% -4%, var(--cake-jelly-blob-a), transparent 70%),
+      radial-gradient(34rem 24rem at 104% 30%, var(--cake-jelly-blob-b), transparent 70%),
+      radial-gradient(28rem 21rem at 20% 104%, var(--cake-jelly-blob-c), transparent 70%), var(--cake-bg);
+  }
+  :scope[data-theme][data-mode='dark'] {
+    @include night;
+  }
+  @media (prefers-color-scheme: dark) {
+    :scope[data-theme][data-mode='system'] {
+      @include night;
+    }
+  }
+  :scope[data-theme][data-density='compact'] {
+    --cake-radius-small: 14px;
+    --cake-radius-medium: 20px;
+    --cake-radius-large: 28px;
+    --cake-radius-dialog: 32px;
+    --cake-radius-item: 14px;
+    --cake-control-height: 40px;
+    --cake-button-gap: 7px;
+    --cake-button-padding: 4px 16px;
+    --cake-input-padding: 5px 14px;
+    --cake-card-gap: 14px;
+    --cake-checkbox-size: 24px;
+    --cake-progress-height: 16px;
+    --cake-log-padding: 12px;
+    --cake-log-font-size: 13px;
+    --cake-help-size: 24px;
+    --cake-help-font-size: 14px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :scope[data-theme] {
+      --cake-fast: 0ms;
+      --cake-normal: 0ms;
+      --cake-slow: 0ms;
+    }
+  }
+
+  // Focus sits outside the thick outline, where filled and yellow controls keep it visible.
+  :scope
+    :is(
+      .cake-button,
+      .cake-tab,
+      .cake-checkbox-input,
+      .cake-radio-input,
+      .cake-switch-input,
+      .cake-slider,
+      .cake-whatsthis,
+      .cake-tag-remove,
+      .cake-accordion-summary
+    ):focus-visible:not(:disabled):not(:where([data-cake-input='pointer'] *)) {
+    outline: 4px solid var(--cake-focus);
+    outline-offset: 3px;
+  }
+
+  // Buttons: a sticker on a hard drop. Pressing sinks into the drop and squashes, releasing springs back.
+  :where(.cake-button, .cake-tab, .cake-tablist) {
+    position: relative;
+  }
+  :scope .cake-button {
+    --cake-jelly-depth: 5px;
+    --cake-jelly-button-drop: var(--cake-jelly-drop);
+    border: 3px solid var(--cake-line);
+    border-radius: 999px;
+    background: var(--cake-surface-strong);
+    color: var(--cake-popup-text);
+    box-shadow: 0 var(--cake-jelly-depth) 0 var(--cake-jelly-button-drop);
+    transform-origin: 50% 100%;
+    transition:
+      transform var(--cake-normal) var(--cake-ease),
+      box-shadow var(--cake-normal) var(--cake-ease),
+      background 0.15s ease-out,
+      color 0.15s ease-out;
+    &:focus-visible:not(:disabled) {
+      box-shadow: 0 var(--cake-jelly-depth) 0 var(--cake-jelly-button-drop);
+    }
+    &[data-variant='primary'] {
+      --cake-jelly-button-drop: color-mix(in srgb, var(--cake-primary) 62%, #0d0730);
+      border-color: var(--cake-primary);
+      background: var(--cake-accent-fill);
+      color: var(--cake-on-accent);
+      box-shadow: 0 var(--cake-jelly-depth) 0 var(--cake-jelly-button-drop);
+      // The candy highlight of the lettering in the artwork.
+      &:not(:disabled)::before {
+        content: '';
+        position: absolute;
+        inset-block-start: 4px;
+        inset-inline-start: 15px;
+        width: 24px;
+        height: 7px;
+        border-radius: 99px;
+        background: #fff;
+        opacity: 0.4;
+        rotate: -4deg;
+        pointer-events: none;
+      }
+    }
+    &[data-variant='danger'] {
+      --cake-jelly-button-drop: color-mix(in srgb, var(--cake-danger) 34%, var(--cake-danger-soft));
+      border-color: var(--cake-danger-soft);
+      background: var(--cake-danger-soft);
+      color: var(--cake-danger);
+      box-shadow: 0 var(--cake-jelly-depth) 0 var(--cake-jelly-button-drop);
+    }
+    &[data-variant='ghost'] {
+      border-color: transparent;
+      background: transparent;
+      color: var(--cake-muted);
+      box-shadow: none;
+    }
+    &[data-size='small'] {
+      --cake-jelly-depth: 4px;
+      min-height: 36px;
+      padding: 3px 13px;
+      font-size: 0.9em;
+    }
+    &[data-size='large'] {
+      min-height: 58px;
+      padding: 10px 30px;
+      font-size: 1.15em;
+    }
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 calc(var(--cake-jelly-depth) + 2px) 0 var(--cake-jelly-button-drop);
+      }
+      &[data-variant='ghost']:hover:not(:disabled) {
+        background: var(--cake-accent-soft);
+        color: var(--cake-accent-ink);
+        box-shadow: none;
+      }
+    }
+    &:active:not(:disabled) {
+      transform: translateY(var(--cake-jelly-depth)) scale(1.05, 0.88);
+      box-shadow: 0 0 0 var(--cake-jelly-button-drop);
+      transition-duration: 70ms;
+    }
+    &:disabled {
+      --cake-jelly-button-drop: var(--cake-line);
+      --cake-jelly-depth: 3px;
+      background: var(--cake-disabled);
+      border-color: var(--cake-line);
+      color: var(--cake-disabled-ink);
+    }
+    &[data-variant='ghost']:disabled {
+      background: transparent;
+      border-color: transparent;
+    }
+  }
+
+  // Containers
+  :scope .cake-card {
+    border: 3px solid var(--cake-line);
+    box-shadow: 0 8px 0 var(--cake-jelly-drop);
+    &[data-padding='small'] {
+      padding: 18px;
+    }
+    &[data-padding='medium'] {
+      padding: 28px;
+    }
+    &[data-padding='large'] {
+      padding: 36px;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :scope .cake-card {
+      transition:
+        translate var(--cake-slow) var(--cake-ease),
+        box-shadow var(--cake-slow) var(--cake-ease);
+    }
+    // Moving a card would also re-anchor a fixed toast inside it, so those cards stay put.
+    :scope .cake-card:hover:not(.cake-card .cake-card, :has(.cake-toast)) {
+      translate: 0 -5px;
+      box-shadow: 0 13px 0 var(--cake-jelly-drop);
+    }
+  }
+  :scope .cake-group {
+    border-width: 3px;
+    padding: 20px;
+  }
+  :scope .cake-groupbox {
+    gap: 16px;
+    padding: 20px 22px 22px;
+    border-radius: var(--cake-radius-medium);
+    .cake-groupbox-legend {
+      font-size: 1em;
+      font-weight: 600;
+    }
+  }
+  :scope .cake-accordion {
+    gap: 14px;
+  }
+  :scope .cake-accordion-item {
+    border: 3px solid var(--cake-line);
+    border-radius: var(--cake-radius-medium);
+    background: var(--cake-surface-strong);
+    box-shadow: 0 5px 0 var(--cake-jelly-drop);
+    &::details-content {
+      transition:
+        block-size var(--cake-slow) var(--cake-jelly-soft),
+        content-visibility var(--cake-slow) allow-discrete;
+    }
+    .cake-accordion-summary {
+      padding: 14px 20px;
+      border-radius: calc(var(--cake-radius-medium) - 3px);
+      font-weight: 600;
+      transition: background 0.15s ease-out;
+      &:hover {
+        background: var(--cake-hover);
+      }
+    }
+    .cake-accordion-arrow {
+      width: 11px;
+      height: 11px;
+      margin-inline-end: 5px;
+      border-width: 0 3px 3px 0;
+      border-color: var(--cake-accent-ink);
+      border-radius: 2px;
+      transition: transform var(--cake-slow) var(--cake-ease);
+    }
+    .cake-accordion-content {
+      padding: 4px 20px 20px;
+      font-size: 0.95em;
+    }
+  }
+  // A drawn wave instead of a ruled line.
+  :scope .cake-separator {
+    height: 10px;
+    margin: 14px 0;
+    background: var(--cake-jelly-stitch);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='10'%3E%3Cpath d='M-8 5q8-6 16 0t16 0 16 0' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")
+      0 50% / 32px 10px repeat-x;
+    @media (forced-colors: active) {
+      height: 3px;
+      mask: none;
+      background: CanvasText;
+    }
+  }
+
+  // Text entry
+  :scope
+    :is(
+      .cake-textbox,
+      .cake-textarea,
+      .cake-numberbox,
+      .cake-combobox,
+      .cake-combobox-search-input,
+      .cake-datepicker-trigger
+    ) {
+    transition:
+      scale var(--cake-normal) var(--cake-ease),
+      box-shadow 0.15s ease-out,
+      background 0.15s ease-out;
+    &:focus {
+      scale: 1.012;
+      box-shadow:
+        inset 0 0 0 3px var(--cake-focus),
+        0 0 0 5px color-mix(in srgb, var(--cake-focus) 20%, transparent);
+    }
+    &[aria-invalid='true'] {
+      box-shadow:
+        inset 0 0 0 3px var(--cake-danger),
+        0 0 0 5px color-mix(in srgb, var(--cake-danger) 18%, transparent);
+    }
+  }
+  :scope .cake-textarea {
+    border-radius: var(--cake-radius-medium);
+    padding-block: 14px;
+  }
+  :scope .cake-combobox::picker-icon {
+    width: 11px;
+    height: 11px;
+    border-width: 0 3px 3px 0;
+    border-color: var(--cake-accent-ink);
+  }
+  :scope .cake-combobox-search .cake-combobox-trigger::after,
+  :scope .cake-combobox-search .cake-combobox-search-arrow {
+    width: 11px;
+    height: 11px;
+    border-width: 0 3px 3px 0;
+    border-color: var(--cake-accent-ink);
+    border-radius: 2px;
+  }
+  :scope .cake-datepicker .cake-datepicker-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--cake-accent-ink);
+  }
+  :scope .cake-form {
+    gap: 28px;
+  }
+  :scope .cake-field {
+    gap: 10px;
+    .cake-field-label {
+      font-size: 1em;
+      font-weight: 600;
+    }
+    .cake-field-help {
+      font-size: 0.9em;
+    }
+  }
+  :scope :is(.cake-datepicker-error, .cake-combobox-error) {
+    font-size: 0.9em;
+  }
+
+  // Choices
+  :scope :is(.cake-checkbox, .cake-radio, .cake-switch) {
+    gap: 12px;
+  }
+  :scope :is(.cake-checkbox-input, .cake-radio-input) {
+    transition:
+      scale var(--cake-normal) var(--cake-ease),
+      background 0.12s ease-out,
+      border-color 0.12s ease-out;
+  }
+  :scope :is(.cake-checkbox, .cake-radio):hover :is(.cake-checkbox-input, .cake-radio-input):not(:disabled) {
+    scale: 1.1;
+  }
+  :scope :is(.cake-checkbox, .cake-radio):active :is(.cake-checkbox-input, .cake-radio-input):not(:disabled) {
+    scale: 0.84;
+    transition-duration: 80ms;
+  }
+  :scope .cake-checkbox .cake-checkbox-input::after {
+    top: 6%;
+    left: 31%;
+    width: 38%;
+    height: 72%;
+    border-width: 0 4px 4px 0;
+    border-radius: 3px;
+  }
+  :scope .cake-checkbox .cake-checkbox-input:indeterminate::after {
+    top: calc(50% - 2px);
+    left: 18%;
+    width: 64%;
+    height: 4px;
+  }
+  :scope .cake-radio .cake-radio-input::after {
+    inset: 5px;
+  }
+  :scope .cake-switch .cake-switch-input {
+    width: 64px;
+    height: 36px;
+    transition: background 0.2s ease-out;
+    // The knob is a tiny face; it stretches toward the other side while held.
+    &::after {
+      top: 5px;
+      left: 5px;
+      width: 26px;
+      height: 26px;
+      border-radius: 99px;
+      background-image:
+        radial-gradient(circle at 34% 46%, #2c2546 2.2px, transparent 2.8px),
+        radial-gradient(circle at 66% 46%, #2c2546 2.2px, transparent 2.8px);
+      transition:
+        transform var(--cake-normal) var(--cake-ease),
+        width 0.18s ease-out;
+    }
+    &:checked::after {
+      transform: translateX(28px);
+    }
+    &:active:not(:disabled)::after {
+      width: 36px;
+    }
+    &:checked:active:not(:disabled)::after {
+      transform: translateX(18px);
+    }
+  }
+  :scope .cake-slider {
+    --cake-slider-thumb: 34px;
+    --cake-slider-track-height: 16px;
+    --cake-slider-fill: var(--cake-primary);
+    --cake-jelly-thumb: var(--cake-jelly-star);
+    --cake-track: var(--cake-accent-soft);
+    height: 44px;
+    border-radius: 99px;
+    &:disabled {
+      --cake-slider-fill: var(--cake-disabled-ink);
+      --cake-jelly-thumb: var(--cake-disabled-ink);
+    }
+    &::-webkit-slider-thumb {
+      box-sizing: border-box;
+      border: 5px solid var(--cake-surface-strong);
+      background: var(--cake-jelly-thumb);
+      box-shadow:
+        0 0 0 3px var(--cake-line),
+        0 4px 0 3px var(--cake-jelly-drop);
+      transition: transform var(--cake-normal) var(--cake-ease);
+    }
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      border: 5px solid var(--cake-surface-strong);
+      background: var(--cake-jelly-thumb);
+      box-shadow:
+        0 0 0 3px var(--cake-line),
+        0 4px 0 3px var(--cake-jelly-drop);
+      transition: transform var(--cake-normal) var(--cake-ease);
+    }
+    &:hover:not(:disabled)::-webkit-slider-thumb {
+      transform: scale(1.08);
+    }
+    &:hover:not(:disabled)::-moz-range-thumb {
+      transform: scale(1.08);
+    }
+    &:active:not(:disabled)::-webkit-slider-thumb {
+      transform: scale(1.22, 0.9);
+    }
+    &:active:not(:disabled)::-moz-range-thumb {
+      transform: scale(1.22, 0.9);
+    }
+  }
+
+  // Tabs: one pill slides between tabs where anchor scoping exists; elsewhere the selected tab is filled.
+  :scope .cake-tabs {
+    gap: 22px;
+  }
+  :scope .cake-tablist {
+    gap: 6px;
+    padding: 7px;
+    border-radius: 999px;
+    background: var(--cake-accent-soft);
+    &[aria-orientation='vertical'] {
+      border-radius: var(--cake-radius-medium);
+    }
+  }
+  :scope .cake-tab {
+    min-height: 42px;
+    padding: 5px 20px;
+    border-radius: 999px;
+    font-weight: 600;
+    transition:
+      transform var(--cake-normal) var(--cake-ease),
+      color 0.15s ease-out;
+    &[aria-selected='true'] {
+      background: var(--cake-surface-strong);
+      color: var(--cake-accent-ink);
+      box-shadow: 0 4px 0 var(--cake-jelly-drop);
+    }
+    &:active:not(:disabled) {
+      transform: scale(1.05, 0.88);
+      transition-duration: 70ms;
+    }
+    &:disabled {
+      background: transparent;
+      opacity: 0.6;
+    }
+  }
+  @supports (anchor-scope: all) {
+    :scope .cake-tablist {
+      anchor-scope: --cake-jelly-tab;
+      isolation: isolate;
+      &::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        position-anchor: --cake-jelly-tab;
+        inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+        border-radius: 999px;
+        background: var(--cake-surface-strong);
+        box-shadow: 0 4px 0 var(--cake-jelly-drop);
+        transition: inset var(--cake-slow) var(--cake-jelly-soft);
+      }
+    }
+    :scope .cake-tab[aria-selected='true'] {
+      anchor-name: --cake-jelly-tab;
+      background: transparent;
+      box-shadow: none;
+    }
+    @media (forced-colors: active) {
+      :scope .cake-tab[aria-selected='true'] {
+        outline: 2px solid Highlight;
+      }
+    }
+  }
+  :scope .cake-breadcrumb .cake-breadcrumb-list {
+    gap: 10px;
+    font-size: 0.95em;
+  }
+  :scope .cake-breadcrumb-item {
+    gap: 10px;
+    &:not(:last-child)::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background: var(--cake-jelly-star);
+      clip-path: $star;
+      opacity: 1;
+    }
+    &[aria-current='page'] {
+      font-weight: 600;
+    }
+  }
+  :scope .cake-pagination {
+    gap: 6px;
+    .cake-button {
+      min-width: 38px;
+      padding-inline: 8px;
+    }
+    .cake-button[data-variant='primary']:not(:disabled)::before {
+      inset-block-start: 5px;
+      inset-inline-start: 4px;
+      width: 9px;
+      height: 5px;
+      rotate: -42deg;
+    }
+  }
+
+  // Menus and pickers
+  :scope :is(.cake-contextmenu-popup, .cake-combobox-search-popup) {
+    padding: 8px;
+  }
+  :scope .cake-combobox::picker(select) {
+    padding: 8px;
+  }
+  :scope .cake-menuitem {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 1em;
+    transition:
+      translate var(--cake-normal) var(--cake-ease),
+      scale var(--cake-normal) var(--cake-ease),
+      background 0.12s ease-out;
+    .cake-menuitem-shortcut {
+      font-size: 0.8em;
+    }
+    &:hover:not(:disabled),
+    &:focus-visible {
+      translate: 3px 0;
+      background: var(--cake-accent-soft);
+      color: var(--cake-accent-ink);
+    }
+    &[data-danger='true']:hover:not(:disabled),
+    &[data-danger='true']:focus-visible {
+      background: var(--cake-danger-hover);
+      color: var(--cake-danger-hover-ink);
+    }
+    &:active:not(:disabled) {
+      scale: 0.96;
+    }
+  }
+  :scope .cake-menu-separator {
+    height: 3px;
+    border-radius: 9px;
+    margin: 6px 12px;
+  }
+  :scope :is(.cake-combobox-search-option, .cake-combobox-option) {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 1em;
+  }
+  :scope .cake-combobox-search :is(.cake-combobox-search-group, .cake-combobox-search-empty) {
+    font-size: 0.9em;
+  }
+  :scope .cake-combobox-search .cake-combobox-search-label {
+    transition: translate var(--cake-normal) var(--cake-ease);
+  }
+  :scope .cake-combobox-search [data-active='true'] .cake-combobox-search-label {
+    translate: 4px 0;
+  }
+  :scope .cake-calendar {
+    padding: 14px;
+    .cake-calendar-month {
+      font-size: 1.05em;
+    }
+    .cake-calendar-weekday {
+      font-size: 0.85em;
+    }
+    .cake-calendar-day,
+    .cake-calendar-nav,
+    .cake-calendar-action {
+      min-height: 38px;
+      border-radius: 99px;
+      font-size: 0.95em;
+      transition:
+        scale var(--cake-normal) var(--cake-ease),
+        background 0.12s ease-out;
+      &:hover:not(:disabled) {
+        scale: 1.12;
+        background: var(--cake-accent-soft);
+        color: var(--cake-accent-ink);
+      }
+      &:active:not(:disabled) {
+        scale: 0.86;
+      }
+    }
+    .cake-calendar-cell[aria-selected='true'] .cake-calendar-day,
+    .cake-calendar-cell[aria-selected='true'] .cake-calendar-day:hover {
+      background: var(--cake-accent-fill);
+      color: var(--cake-on-accent);
+    }
+    .cake-calendar-footer {
+      border-top-width: 3px;
+      padding-top: 10px;
+    }
+  }
+
+  // Dialogs and messages
+  :scope .cake-dialog {
+    padding: 32px;
+    .cake-dialog-title {
+      font-size: 1.4em;
+      font-weight: 700;
+    }
+    .cake-dialog-description {
+      font-size: 1em;
+    }
+    // Room for outlines, focus rings and drops that the scrolling body would otherwise clip.
+    .cake-dialog-body {
+      margin: 16px -10px 0;
+      padding: 8px 10px 10px;
+      gap: 20px;
+    }
+    .cake-dialog-footer {
+      gap: 12px;
+      margin-top: 22px;
+      padding-bottom: 6px;
+    }
+  }
+  :scope .cake-hovertips-content {
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  :scope .cake-toast {
+    inset-block-end: max(28px, env(safe-area-inset-bottom));
+    inset-inline-end: max(24px, env(safe-area-inset-right));
+    &[data-open='true'] {
+      padding: 14px 14px 14px 22px;
+      &::before {
+        content: '';
+        flex: none;
+        width: 24px;
+        height: 24px;
+        background: var(--cake-jelly-star);
+        clip-path: $star;
+      }
+      &[data-tone='danger']::before {
+        background: var(--cake-danger);
+      }
+    }
+    .cake-toast-content {
+      font-size: 1em;
+      font-weight: 600;
+      // The star already leads the message.
+      > .cake-dot:first-child {
+        display: none;
+      }
+    }
+  }
+  :scope .cake-alert {
+    gap: 12px;
+    padding: 16px 20px;
+    border: 3px solid color-mix(in srgb, var(--cake-tone) 24%, transparent);
+    font-size: 1em;
+    font-weight: 500;
+  }
+  :scope .cake-whatsthis {
+    transition:
+      scale var(--cake-normal) var(--cake-ease),
+      rotate var(--cake-normal) var(--cake-ease),
+      background 0.15s ease-out;
+    &:hover {
+      scale: 1.14;
+      rotate: -12deg;
+      background: var(--cake-accent-soft-hover);
+      color: var(--cake-accent-soft-hover-ink);
+    }
+  }
+
+  // Status
+  :scope .cake-tag {
+    padding: 4px 13px;
+    border-radius: 99px;
+    font-size: 0.9em;
+    font-weight: 600;
+    transition: scale var(--cake-normal) var(--cake-ease);
+    &:hover {
+      scale: 1.07;
+    }
+    .cake-tag-remove {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      margin-inline-end: -6px;
+      border-radius: 50%;
+      transition:
+        rotate var(--cake-normal) var(--cake-ease),
+        scale var(--cake-normal) var(--cake-ease);
+      &:hover {
+        rotate: 90deg;
+        scale: 1.12;
+      }
+    }
+  }
+  :scope .cake-badge {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 99px;
+    font-size: 0.9em;
+  }
+  :scope .cake-dot {
+    width: 13px;
+    height: 13px;
+  }
+  :scope .cake-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+    transition:
+      rotate var(--cake-normal) var(--cake-ease),
+      scale var(--cake-normal) var(--cake-ease);
+    &[data-size='small'] {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    &[data-size='large'] {
+      width: 66px;
+      height: 66px;
+      border-radius: 22px;
+      font-size: 22px;
+    }
+    &[data-shape='circle'] {
+      border-radius: 50%;
+    }
+    &:hover {
+      rotate: -7deg;
+      scale: 1.1;
+    }
+  }
+  :scope .cake-progress {
+    box-shadow: inset 0 0 0 3px var(--cake-accent-soft);
+    --cake-jelly-stripes: repeating-linear-gradient(
+      115deg,
+      var(--cake-jelly-wave) 0 11px,
+      var(--cake-jelly-wave-light) 11px 22px
+    );
+    &::-webkit-progress-value {
+      border-radius: 99px;
+      background: var(--cake-jelly-stripes);
+      transition: width var(--cake-slow) var(--cake-jelly-soft);
+    }
+    &::-moz-progress-bar {
+      border-radius: 99px;
+      background: var(--cake-jelly-stripes);
+    }
+    &:indeterminate {
+      background: var(--cake-jelly-stripes) 0 0 / 48.55px 100%;
+      opacity: 1;
+    }
+  }
+  // Three hopping drops instead of a ring.
+  :scope .cake-spinner {
+    --cake-jelly-drip: radial-gradient(circle closest-side, currentColor 90%, transparent);
+    width: 38px;
+    height: 24px;
+    border: 0;
+    border-radius: 0;
+    background:
+      var(--cake-jelly-drip) 0 100% / 10px 10px no-repeat,
+      var(--cake-jelly-drip) 50% 100% / 10px 10px no-repeat,
+      var(--cake-jelly-drip) 100% 100% / 10px 10px no-repeat;
+    &[data-size='small'] {
+      width: 26px;
+      height: 16px;
+      background-size: 7px 7px;
+    }
+    &[data-size='large'] {
+      width: 58px;
+      height: 36px;
+      background-size: 15px 15px;
+    }
+  }
+  :scope .cake-skeleton {
+    min-height: 18px;
+    border-radius: 99px;
+    background: linear-gradient(
+        100deg,
+        var(--cake-accent-soft) 40%,
+        color-mix(in srgb, var(--cake-accent-soft) 45%, var(--cake-surface)) 50%,
+        var(--cake-accent-soft) 60%
+      )
+      100% 0 / 300% 100%;
+  }
+
+  // Data
+  :scope .cake-listview {
+    gap: 6px;
+    padding: 10px;
+    box-shadow:
+      var(--cake-edge),
+      0 5px 0 var(--cake-jelly-drop);
+  }
+  :scope .cake-listitem {
+    padding: 13px 16px;
+    transition:
+      translate var(--cake-normal) var(--cake-ease),
+      background 0.12s ease-out;
+    &:hover {
+      translate: 4px 0;
+      background: var(--cake-accent-soft);
+    }
+  }
+  :scope .cake-table {
+    font-size: 0.95em;
+  }
+  :scope .cake-table-header {
+    padding: 12px 16px;
+    border-bottom-width: 3px;
+    font-size: 0.95em;
+    font-weight: 600;
+  }
+  :scope .cake-table-cell {
+    padding: 15px 16px;
+    transition: background 0.12s ease-out;
+  }
+  :scope .cake-table-row:hover .cake-table-cell {
+    background: var(--cake-accent-soft);
+  }
+  :scope .cake-logview {
+    border: 3px solid var(--cake-line);
+  }
+  :scope .cake-logentry {
+    grid-template-columns: 74px 72px minmax(0, 1fr);
+    padding: 5px 10px;
+    border-radius: 12px;
+  }
+
+  // Theme settings
+  :scope .cake-theme-settings-dialog {
+    width: min(620px, calc(100vw - 24px));
+    // Few settings remain, so the dialog hugs them instead of keeping the full editor's fixed height.
+    height: fit-content;
+  }
+  :scope .cake-theme-settings-preset {
+    min-height: 52px;
+    transition:
+      scale var(--cake-normal) var(--cake-ease),
+      background 0.15s ease-out;
+    &:active {
+      scale: 0.95;
+    }
+  }
+  :scope .cake-theme-settings-swatch {
+    width: 22px;
+    height: 22px;
+  }
+  :scope :is(.cake-theme-settings-status, .cake-theme-settings-color-label) {
+    font-size: 0.95em;
+  }
+
+  // Entrances, loops and reactions. Individual transform properties keep positioned popups in place.
+  @media (prefers-reduced-motion: no-preference) {
+    :scope .cake-dialog {
+      scale: 0.9;
+      translate: 0 24px;
+      transition:
+        opacity 0.16s ease-out,
+        scale 0.2s ease-out,
+        translate 0.2s ease-out,
+        overlay 0.2s allow-discrete,
+        display 0.2s allow-discrete;
+      &[open] {
+        scale: 1;
+        translate: 0 0;
+        transition:
+          opacity 0.16s ease-out,
+          scale var(--cake-slow) var(--cake-ease),
+          translate var(--cake-slow) var(--cake-ease),
+          overlay 0.2s allow-discrete,
+          display 0.2s allow-discrete;
+        @starting-style {
+          scale: 0.6;
+          translate: 0 70px;
+        }
+      }
+    }
+    :scope .cake-hovertips-content:popover-open {
+      transform-origin: 0 0;
+      animation: cake-jelly-pop var(--cake-normal) var(--cake-ease);
+    }
+    :scope :is(.cake-contextmenu-popup, .cake-combobox-search-popup, .cake-calendar):popover-open {
+      transform-origin: 20% 0;
+      animation: cake-jelly-pop var(--cake-normal) var(--cake-ease);
+    }
+    :scope .cake-combobox:open::picker(select) {
+      transform-origin: 50% 0;
+      animation: cake-jelly-pop var(--cake-normal) var(--cake-ease);
+    }
+    :scope :is(.cake-contextmenu-popup:popover-open .cake-menuitem) {
+      animation: cake-jelly-slide var(--cake-normal) var(--cake-ease) backwards;
+      @for $index from 2 through 8 {
+        &:nth-child(#{$index}) {
+          animation-delay: #{($index - 1) * 35}ms;
+        }
+      }
+    }
+    :scope .cake-toast[data-open='true'] {
+      transform-origin: 100% 100%;
+      animation: cake-jelly-toast var(--cake-slow) var(--cake-ease);
+      &::before {
+        animation: cake-jelly-twinkle 2.2s ease-in-out infinite;
+      }
+    }
+    :scope :is(.cake-checkbox-input:is(:checked, :indeterminate), .cake-radio-input:checked) {
+      animation: cake-jelly-wobble 0.62s ease-out;
+    }
+    :scope .cake-checkbox .cake-checkbox-input:checked::after,
+    :scope .cake-radio .cake-radio-input:checked::after {
+      animation: cake-jelly-grow var(--cake-normal) var(--cake-ease);
+    }
+    :scope :is(.cake-tag, .cake-badge) {
+      animation: cake-jelly-grow var(--cake-normal) var(--cake-ease);
+    }
+    :scope .cake-alert {
+      animation: cake-jelly-rise var(--cake-slow) var(--cake-ease);
+    }
+    :scope .cake-alert > svg,
+    :scope .cake-button:hover:not(:disabled) > svg {
+      animation: cake-jelly-wiggle 0.7s ease-in-out;
+    }
+    :scope .cake-field-help[data-error='true'],
+    :scope :is(.cake-datepicker-error, .cake-combobox-error) {
+      animation: cake-jelly-shake 0.5s ease-in-out;
+    }
+    :scope .cake-tabpanel {
+      animation: cake-jelly-rise var(--cake-slow) var(--cake-jelly-soft);
+    }
+    :scope .cake-accordion-item[open] .cake-accordion-content {
+      animation: cake-jelly-rise var(--cake-slow) var(--cake-jelly-soft);
+    }
+    :scope .cake-logentry:last-child {
+      animation: cake-jelly-slide var(--cake-normal) var(--cake-jelly-soft);
+    }
+    :scope .cake-pagination .cake-button[aria-current='page'],
+    :scope .cake-calendar .cake-calendar-cell[aria-selected='true'] .cake-calendar-day {
+      animation: cake-jelly-wobble 0.62s ease-out;
+    }
+    :scope .cake-dot[data-tone='accent'] {
+      animation: cake-jelly-pulse 1.6s ease-out infinite;
+    }
+    :scope .cake-progress::-webkit-progress-value {
+      background-size: 48.55px 100%;
+      animation: cake-jelly-stripes 1.1s linear infinite;
+    }
+    :scope .cake-progress:indeterminate {
+      animation: cake-jelly-stripes 0.8s linear infinite;
+    }
+    :scope .cake-spinner {
+      animation: cake-jelly-hop 0.95s ease-in-out infinite;
+    }
+    :scope .cake-skeleton {
+      animation: cake-jelly-shimmer 1.6s ease-in-out infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :scope :is([class^='cake-'], [class*=' cake-']),
+    :scope :is([class^='cake-'], [class*=' cake-'])::before,
+    :scope :is([class^='cake-'], [class*=' cake-'])::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes cake-jelly-pop {
+  from {
+    opacity: 0;
+    scale: 0.72;
+    translate: 0 10px;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes cake-jelly-toast {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    translate: 0 90px;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes cake-jelly-slide {
+  from {
+    opacity: 0;
+    translate: -14px 0;
+  }
+}
+@keyframes cake-jelly-rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes cake-jelly-grow {
+  from {
+    scale: 0.4;
+  }
+}
+@keyframes cake-jelly-wobble {
+  0% {
+    transform: scale(0.7);
+  }
+  28% {
+    transform: scale(1.26, 0.8);
+  }
+  48% {
+    transform: scale(0.88, 1.15);
+  }
+  68% {
+    transform: scale(1.07, 0.95);
+  }
+  84% {
+    transform: scale(0.98, 1.02);
+  }
+}
+@keyframes cake-jelly-wiggle {
+  20% {
+    rotate: -14deg;
+  }
+  45% {
+    rotate: 11deg;
+  }
+  70% {
+    rotate: -6deg;
+  }
+}
+@keyframes cake-jelly-shake {
+  20% {
+    translate: -7px 0;
+  }
+  45% {
+    translate: 6px 0;
+  }
+  70% {
+    translate: -3px 0;
+  }
+}
+@keyframes cake-jelly-twinkle {
+  50% {
+    scale: 0.66;
+    rotate: 45deg;
+  }
+}
+@keyframes cake-jelly-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cake-accent) 50%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+// One stripe period of the 115deg pattern, measured along the horizontal axis.
+@keyframes cake-jelly-stripes {
+  to {
+    background-position-x: 48.55px;
+  }
+}
+@keyframes cake-jelly-hop {
+  0%,
+  60%,
+  to {
+    background-position:
+      0 100%,
+      50% 100%,
+      100% 100%;
+  }
+  15% {
+    background-position:
+      0 0,
+      50% 100%,
+      100% 100%;
+  }
+  30% {
+    background-position:
+      0 100%,
+      50% 0,
+      100% 100%;
+  }
+  45% {
+    background-position:
+      0 100%,
+      50% 100%,
+      100% 0;
+  }
+}
+@keyframes cake-jelly-shimmer {
+  from {
+    background-position-x: 100%;
+  }
+  to {
+    background-position-x: 0%;
+  }
+}

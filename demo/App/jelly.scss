@@ -1,0 +1,230 @@
+// The Gallery's own chrome follows the special edition; the library stylesheet covers the components.
+.demo-app[data-theme='jelly'] {
+  font-size: 16px;
+  &[data-density='compact'] {
+    font-size: 14.5px;
+  }
+  .demo-sidebar {
+    inset-block: 16px;
+    inset-inline-start: 16px;
+    width: 208px;
+    padding: 18px 12px;
+    border: 3px solid var(--cake-line);
+    border-radius: var(--cake-radius-large);
+    box-shadow: 0 8px 0 var(--cake-jelly-drop);
+  }
+  .demo-workspace {
+    margin-left: 232px;
+  }
+  .demo-topbar {
+    height: 84px;
+    background: transparent;
+    isolation: isolate;
+    // Content melts into the page color under the bar, so the blobs behind it stay visible at rest.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 -14px;
+      z-index: -1;
+      background: color-mix(in srgb, var(--cake-bg) 94%, transparent);
+      backdrop-filter: blur(16px);
+      mask: linear-gradient(#000 72%, transparent);
+      pointer-events: none;
+    }
+  }
+  .demo-title {
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .demo-search .demo-icon {
+    z-index: 1;
+    left: 16px;
+  }
+  .demo-search .cake-textbox {
+    padding-inline: 42px 62px;
+    border-radius: 999px;
+  }
+  .demo-search {
+    width: 250px;
+  }
+  .demo-log-filter {
+    width: 150px;
+  }
+  .demo-shortcut {
+    right: 18px;
+    font-size: 13px;
+  }
+  .demo-nav-item,
+  .demo-index-link,
+  .demo-theme-button,
+  .demo-category {
+    min-height: 44px;
+    border-radius: 999px;
+    font-size: 1em;
+    transition:
+      scale var(--cake-normal) var(--cake-ease),
+      translate var(--cake-normal) var(--cake-ease),
+      background 0.15s ease-out,
+      color 0.15s ease-out;
+    &:active {
+      scale: 0.93;
+    }
+  }
+  .demo-nav-item,
+  .demo-index-link {
+    padding-inline: 16px;
+    &:hover {
+      translate: 4px 0;
+      background: var(--cake-accent-soft);
+      color: var(--cake-accent-ink);
+    }
+  }
+  .demo-nav-item[aria-current='page'] {
+    font-weight: 700;
+  }
+  .demo-index-link {
+    min-height: 38px;
+    font-size: 0.95em;
+  }
+  .demo-theme-options,
+  .demo-categories {
+    gap: 8px;
+  }
+  .demo-theme-button,
+  .demo-category {
+    padding: 6px 16px;
+    &:hover {
+      scale: 1.06;
+    }
+    &[aria-pressed='true'] {
+      font-weight: 600;
+    }
+  }
+  .demo-theme-button[aria-pressed='true'] {
+    background: var(--cake-surface);
+  }
+  .demo-theme-swatch {
+    width: 16px;
+    height: 16px;
+  }
+  .demo-controls {
+    margin-bottom: 24px;
+  }
+  .demo-gallery {
+    gap: 44px 34px;
+  }
+  .demo-section-title,
+  .demo-card-title {
+    font-size: 1.3em;
+    font-weight: 700;
+  }
+  .demo-section-subtitle,
+  .demo-secondary-line,
+  .demo-footnote,
+  .demo-panel-text,
+  .demo-footer {
+    font-size: 0.95em;
+  }
+  .demo-section-preview {
+    gap: 26px;
+    padding: 32px;
+    border: 3px solid var(--cake-line);
+    box-shadow: 0 9px 0 var(--cake-jelly-drop);
+  }
+  .demo-section-code {
+    margin-top: 18px;
+    border: 3px solid var(--cake-line);
+  }
+  .demo-code,
+  .demo-doc-code,
+  .demo-token-value {
+    font-size: 14px;
+  }
+  .demo-context-target {
+    border: 3px dashed var(--cake-jelly-stitch);
+    transition: scale var(--cake-normal) var(--cake-ease);
+    &:active {
+      scale: 0.97;
+    }
+  }
+  .demo-row {
+    gap: 14px;
+  }
+  .demo-stack-small {
+    gap: 14px;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .demo-section-preview {
+      transition:
+        translate var(--cake-slow) var(--cake-ease),
+        box-shadow var(--cake-slow) var(--cake-ease);
+      &:hover {
+        translate: 0 -5px;
+        box-shadow: 0 14px 0 var(--cake-jelly-drop);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .demo-topbar::before {
+        animation: demo-jelly-veil linear both;
+        animation-timeline: scroll();
+        animation-range: 0 72px;
+      }
+    }
+    .demo-gallery-item {
+      animation: demo-jelly-arrive 0.8s var(--cake-jelly-soft) backwards;
+      @for $index from 2 through 9 {
+        &:nth-child(#{$index}) {
+          animation-delay: #{($index - 1) * 60}ms;
+        }
+      }
+    }
+  }
+  @media (max-width: 1150px) {
+    .demo-sidebar {
+      width: 188px;
+    }
+    .demo-workspace {
+      margin-left: 208px;
+    }
+  }
+  @media (max-width: 700px) {
+    .demo-sidebar {
+      transform: translateX(calc(-100% - 24px));
+      width: 230px;
+      &[data-open='true'] {
+        transform: none;
+      }
+    }
+    .demo-workspace {
+      margin-left: 0;
+    }
+    .demo-topbar {
+      height: 72px;
+    }
+    .demo-title {
+      font-size: 19px;
+    }
+    .demo-search {
+      width: 138px;
+      .cake-textbox {
+        padding-inline: 38px 10px;
+      }
+    }
+    .demo-section-preview {
+      padding: 22px;
+    }
+  }
+}
+@keyframes demo-jelly-veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes demo-jelly-arrive {
+  from {
+    opacity: 0;
+    translate: 0 46px;
+  }
+}

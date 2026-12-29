@@ -58,7 +58,7 @@
   font-variant-ligatures: none;
   color: var(--cake-text);
   background: var(--cake-bg);
-  @each $scheme in 'blue', 'pink', 'gold', 'dousha', 'dousha-classic', 'grape', 'flame' {
+  @each $scheme in 'blue', 'pink', 'gold', 'dousha', 'dousha-classic', 'grape', 'flame', 'jelly' {
     &[data-theme='#{$scheme}'] {
       @include palette.theme($scheme, 'light');
       &[data-mode='dark'] {

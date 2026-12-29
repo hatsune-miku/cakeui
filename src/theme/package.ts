@@ -1,5 +1,5 @@
 import { normalizeThemeColor, themeContrast } from './color'
-import { themePresets } from './presets'
+import { palettePresets } from './presets'
 import { THEME_PACKAGE_FORMAT, THEME_PACKAGE_VERSION } from './types'
 import type {
   GeneratedTheme,
@@ -130,7 +130,7 @@ const tokenNames = [
   '--cake-editor-danger-hover-ink',
 ] as const
 const expectedTokens = new Set<string>(tokenNames)
-const presetIds = new Set<string>(themePresets.map((preset) => preset.id))
+const presetIds = new Set<string>(palettePresets.map((preset) => preset.id))
 const packageKeys = new Set(['format', 'version', 'id', 'name', 'description', 'basedOn', 'modes'])
 
 interface RGBA {

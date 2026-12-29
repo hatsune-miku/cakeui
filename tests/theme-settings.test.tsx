@@ -43,6 +43,26 @@ describe('transactional theme settings', () => {
     expect(save).not.toHaveBeenCalled()
   })
 
+  it('keeps only the background mode and text selection for a special edition', async () => {
+    const user = userEvent.setup()
+    render(
+      <CakeProvider data-testid="scope" theme="jelly" mode="light">
+        <ThemeSettings />
+      </CakeProvider>
+    )
+    await user.click(screen.getByRole('button', { name: 'Theme' }))
+    const dialog = within(screen.getByRole('dialog'))
+    expect(dialog.getByRole('radio', { name: '果冻' })).toBeChecked()
+    expect(dialog.getByRole('radiogroup', { name: 'Background' })).toBeVisible()
+    expect(dialog.getByRole('checkbox', { name: 'Allow text selection' })).toBeVisible()
+    expect(dialog.queryByRole('radiogroup', { name: 'Text color' })).toBeNull()
+    expect(dialog.queryByRole('checkbox', { name: 'Thin borders on default buttons' })).toBeNull()
+    expect(dialog.queryByRole('slider')).toBeNull()
+    await user.click(dialog.getByRole('radio', { name: '葡萄' }))
+    expect(dialog.getByRole('radiogroup', { name: 'Text color' })).toBeVisible()
+    expect(dialog.getByRole('slider')).toBeVisible()
+  })
+
   it('preserves custom input and per-scheme choices, and only applies valid colors', async () => {
     const user = userEvent.setup()
     const save = vi.fn()

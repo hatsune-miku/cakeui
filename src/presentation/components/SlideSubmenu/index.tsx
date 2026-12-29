@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react'
 
+import { ChevronGlyph } from '../../../glyphs'
 import { cx } from '../../../utils'
 
 export interface SlideSubmenuProps extends Omit<ComponentPropsWithRef<'button'>, 'children'> {
@@ -163,7 +164,7 @@ export function SlideSubmenu({
       >
         <span className="cake-slide-submenu-label">{label}</span>
         <span className="cake-slide-submenu-arrow" aria-hidden="true">
-          ›
+          <ChevronGlyph direction="right" />
         </span>
       </button>
       {open && !disabled && (
@@ -216,7 +217,8 @@ export function SlideSubmenu({
         >
           {placement === 'overlap' && (
             <button type="button" role="menuitem" className="cake-slide-submenu-back" onClick={() => close(true)}>
-              <span aria-hidden="true">‹</span> {backLabel}
+              <ChevronGlyph direction="left" />
+              {backLabel}
             </button>
           )}
           {children}

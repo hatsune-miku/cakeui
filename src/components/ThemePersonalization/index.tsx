@@ -12,11 +12,14 @@ import {
   textTargets,
 } from './identity'
 
+import { CloseGlyph } from '../../glyphs'
 import { resolveThemeOptions, serializeThemeConfig, updateThemeConfig } from '../../theme'
 import type { ThemeConfig, ThemeForeground } from '../../theme'
 import { textForeground } from '../../theme/color'
 import { ThemeContext } from '../../theme/context'
+import { isSpecialScheme } from '../../theme/presets'
 import { useThemeMode } from '../../theme/useMode'
+import { layoutSize } from '../../utils'
 import { Button } from '../Button'
 
 type Candidate = { key: string; unique: boolean }
@@ -200,7 +203,8 @@ export function ThemePersonalization() {
       suppressMenu = false
       cancel()
       scheduleColors()
-      if (event.button !== 2) return
+      // Special editions keep their fixed inks, so the per-component menu stays out of the way.
+      if (event.button !== 2 || isSpecialScheme(live.current.scope.current.scheme)) return
       const element = target(event.target)
       if (!element) return
       suppressMenu = true
@@ -255,6 +259,7 @@ export function ThemePersonalization() {
     function keyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') cancel()
       if (event.altKey && event.shiftKey && event.key.toLowerCase() === 'c') {
+        if (isSpecialScheme(live.current.scope.current.scheme)) return
         const element = target(event.target)
         if (!element) return
         event.preventDefault()
@@ -371,7 +376,7 @@ export function ThemePersonalization() {
     const popup = menu.current
     if (!selection || !popup) return
     popup.showPopover()
-    const rect = popup.getBoundingClientRect()
+    const rect = layoutSize(popup)
     popup.style.left = `${Math.max(8, Math.min(selection.x, window.innerWidth - rect.width - 8))}px`
     popup.style.top = `${Math.max(8, Math.min(selection.y, window.innerHeight - rect.height - 8))}px`
     popup.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true })
@@ -470,7 +475,7 @@ export function ThemePersonalization() {
             <div className="cake-text-menu-heading">
               {copy.title}
               <Button variant="ghost" size="small" aria-label={copy.close} onClick={close}>
-                ×
+                <CloseGlyph />
               </Button>
             </div>
             <div className="cake-text-menu-target">{selection.label}</div>

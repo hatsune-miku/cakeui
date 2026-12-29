@@ -142,12 +142,20 @@
   font-weight: 600;
   padding: 8px 0;
   &::before {
-    content: '›';
+    content: '';
+    box-sizing: border-box;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-inline: 2px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
     transition: transform var(--cake-fast) var(--cake-ease);
   }
 }
 .cake-theme-settings-details[open] .cake-theme-settings-summary::before {
-  transform: rotate(90deg);
+  transform: translateY(-2px) rotate(45deg);
 }
 .cake-theme-settings-adjustments {
   display: flex;

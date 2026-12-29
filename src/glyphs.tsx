@@ -9,14 +9,19 @@ export function CloseGlyph({ size = 12 }: GlyphProps) {
     </svg>
   )
 }
+const chevrons = {
+  left: 'M7.5 2.5 4 6l3.5 3.5',
+  right: 'M4.5 2.5 8 6l-3.5 3.5',
+  down: 'M2.5 4.5 6 8l3.5-3.5',
+}
 export interface ChevronGlyphProps extends GlyphProps {
-  direction: 'left' | 'right'
+  direction: keyof typeof chevrons
 }
 export function ChevronGlyph({ direction, size = 12 }: ChevronGlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
       <path
-        d={direction === 'left' ? 'M7.5 2.5 4 6l3.5 3.5' : 'M4.5 2.5 8 6l-3.5 3.5'}
+        d={chevrons[direction]}
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"

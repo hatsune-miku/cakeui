@@ -57,6 +57,10 @@ for (const mode of ['light', 'dark']) {
     await expect(input).toHaveValue('Anthropic')
     await expect(input).toBeFocused()
     await input.click()
+    // Audit settled colors instead of a frame inside the fade-in.
+    await expect
+      .poll(() => page.locator('.cake-combobox-search').evaluate((n) => n.getAnimations({ subtree: true }).length))
+      .toBe(0)
     const result = await new AxeBuilder({ page })
       .include('.cake-combobox-search')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])

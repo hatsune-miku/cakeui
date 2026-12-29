@@ -141,7 +141,7 @@ const tokenTables = `以下取 comfortable 密度、未开启减少动态效果�
 | --- | --- |
 ${shared.map((key) => `| \`${key}\` | \`${palettes[0][key]}\` |`).join('\n')}
 
-### 十四套预设配色的变量
+### 十六套预设配色的变量
 
 | 变量 | ${combinations.map(({ theme, mode }) => `${theme} / ${mode}`).join(' | ')} |
 | --- | ${combinations.map(() => '---').join(' | ')} |

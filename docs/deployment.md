@@ -50,7 +50,7 @@ HTML 每次重新验证缓存；带哈希的资源长期缓存。工作台无需
 - 完整纯文本：[llms-full.txt](https://gallery.vanillacake.cn/llms-full.txt)
 - 简短索引：[llms.txt](https://gallery.vanillacake.cn/llms.txt)
 
-正文在 `docs/ai.md` 维护。运行 `npm run docs:build` 先从纯主题计算器生成主题 SCSS，再从正文、公开类型与十四套预设生成 `public/llms.txt` 和 `public/llms-full.txt`；`npm run docs:check` 检查主题生成物、文档一致性与公开组件是否遗漏。`build:demo` 在构建前检查，Vite 将生成文件复制到 `demo-dist`。`-SkipBuild` 也会检查文档与构建目录是否一致，避免上线旧文档。新主题发布时同步验证 Gallery 的 ThemeSettings、主题设计器（`?page=designer`）、七预设与自定义颜色，以及浏览器构建中的 CakeUI.theme 主题包 API。
+正文在 `docs/ai.md` 维护。运行 `npm run docs:build` 先从纯主题计算器生成主题 SCSS，再从正文、公开类型与十六套预设生成 `public/llms.txt` 和 `public/llms-full.txt`；`npm run docs:check` 检查主题生成物、文档一致性与公开组件是否遗漏。`build:demo` 在构建前检查，Vite 将生成文件复制到 `demo-dist`。`-SkipBuild` 也会检查文档与构建目录是否一致，避免上线旧文档。新主题发布时同步验证 Gallery 的 ThemeSettings、主题设计器（`?page=designer`）、八预设与自定义颜色，以及浏览器构建中的 CakeUI.theme 主题包 API。
 
 Nginx 为 `/llms.txt` 与 `/llms-*.txt` 使用专门的静态文件规则，响应 `Content-Type: text/plain; charset=utf-8` 与 `Cache-Control: no-cache`，缺失文件返回 404，不回退到 SPA HTML。客户端无需登录或执行 JavaScript，即可 GET 完整文档。阅读页加载同一个全文文件，库 API、站点与文档按同一发布目录切换。
 

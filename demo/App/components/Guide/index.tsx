@@ -29,7 +29,7 @@ export function Guide() {
       <Card padding="large">
         <h2 className="demo-card-title">主题与设置弹窗</h2>
         <p className="demo-panel-text">
-          七种预设或单强调色支持浅色、深色和跟随系统。ThemeSettings 在当前 Provider
+          七种配色、果冻特别版或单强调色支持浅色、深色和跟随系统。ThemeSettings 在当前 Provider
           内预览，取消恢复，应用才通过存储适配器保存。主题配置 API 和 ThemeSettings 从 0.4.0 起提供。
         </p>
         <pre className="demo-doc-code">

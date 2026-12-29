@@ -16,7 +16,8 @@ import {
   type ResolvedThemeMode,
   type ThemeConfig,
   type ThemePackage,
-  type ThemePreset,
+  type ThemePalettePreset,
+  type ThemePresetInfo,
   builtInThemePackages,
   createThemeConfig,
   generateTheme,
@@ -38,8 +39,10 @@ export interface ThemeDesignerProps {
   onNotify?: (message: string) => void
 }
 
+// Special editions carry more than color, so only plain palettes can start a JSON package.
+const palettes = themePresets.filter((preset) => !preset.special) as (ThemePresetInfo & { id: ThemePalettePreset })[]
 const templateSwatches = new Map(
-  themePresets.map((preset) => {
+  palettes.map((preset) => {
     const theme = generateTheme(createThemeConfig({ scheme: preset.id, mode: 'light' }))
     return [
       preset.id,
@@ -64,7 +67,7 @@ function firstDraft(config: ThemeConfig) {
   if (saved) return saved
   const applied = cloneApplied(config)
   if (applied) return applied
-  const template = themePresets.find((preset) => preset.id === config.scheme)?.id ?? 'flame'
+  const template = palettes.find((preset) => preset.id === config.scheme)?.id ?? 'flame'
   return {
     draft: newTemplateDraft(template),
     mode: resolveThemeOptions(config).mode === 'dark' ? ('dark' as const) : ('light' as const),
@@ -196,7 +199,7 @@ export function ThemeDesigner({ activeConfig, onApply, onNotify }: ThemeDesigner
     resolveThemeOptions(activeConfig).mode === mode &&
     serializeThemePackage(activeConfig.themePackage!) === serializeThemePackage(draft)
 
-  function chooseTemplate(id: ThemePreset) {
+  function chooseTemplate(id: ThemePalettePreset) {
     setDraft(newTemplateDraft(id))
     setStatus({ tone: 'accent', message: `已新建 ${resolveThemePreset(id).name} 主题包草稿。` })
   }
@@ -246,7 +249,7 @@ export function ThemeDesigner({ activeConfig, onApply, onNotify }: ThemeDesigner
       setMode(appliedDraft.mode)
       setStatus({ tone: 'accent', message: '已还原为 Gallery 当前应用的主题包草稿。' })
     } else {
-      const id = (themePresets.find((preset) => preset.id === activeConfig.scheme)?.id ?? 'blue') as ThemePreset
+      const id = palettes.find((preset) => preset.id === activeConfig.scheme)?.id ?? 'blue'
       setDraft(newTemplateDraft(id))
       setStatus({ tone: 'accent', message: '已从当前内置主题重新创建草稿。' })
     }
@@ -310,7 +313,7 @@ export function ThemeDesigner({ activeConfig, onApply, onNotify }: ThemeDesigner
           </div>
         </div>
         <div className="designer-template-grid" role="group" aria-label="内置主题模板">
-          {themePresets.map((preset) => {
+          {palettes.map((preset) => {
             const swatch = templateSwatches.get(preset.id)!
             const pkg = swatchById.get(preset.id)!
             const active = draft.basedOn === preset.id

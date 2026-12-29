@@ -1,6 +1,6 @@
 import { type ReactElement, type ReactNode, cloneElement, useEffect, useId, useRef, useState } from 'react'
 
-import { cx, joinIds } from '../../utils'
+import { cx, joinIds, layoutSize } from '../../utils'
 
 export interface HoverTipsProps {
   children: ReactElement<{ 'aria-describedby'?: string }>
@@ -32,7 +32,7 @@ export function HoverTips({ children, content, delay = 180, placement = 'top', c
       if (!anchor.current || !element) return
       const triggers = Array.from(anchor.current.children).filter((child) => child !== element)
       const rect = (triggers.length === 1 ? triggers[0] : anchor.current).getBoundingClientRect()
-      const bounds = element.getBoundingClientRect()
+      const bounds = layoutSize(element)
       const offset = parseFloat(getComputedStyle(element).getPropertyValue('--cake-tip-offset')) || 8
       const top =
         placement === 'top' && rect.top > bounds.height + 16 ? rect.top - bounds.height - offset : rect.bottom + offset

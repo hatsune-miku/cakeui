@@ -7,7 +7,7 @@ import {
   recolor,
   replacePackageToken,
 } from '../demo/App/components/ThemeDesigner/model'
-import { themePackageFromPreset, themePresets } from '../src/theme'
+import { type ThemePalettePreset, themePackageFromPreset, themePresets } from '../src/theme'
 
 describe('Theme Designer editing model', () => {
   it('normalizes hex and rgb/rgba token values, including alpha', () => {
@@ -89,7 +89,7 @@ describe('Theme Designer editing model', () => {
   })
 
   it('creates an independently named draft for each built-in template', () => {
-    for (const preset of themePresets) {
+    for (const preset of themePresets.filter((item) => !item.special) as { id: ThemePalettePreset; name: string }[]) {
       const draft = newTemplateDraft(preset.id)
       expect(draft).toMatchObject({ id: 'my-' + preset.id, basedOn: preset.id })
       expect(draft.name.length).toBeGreaterThan(0)

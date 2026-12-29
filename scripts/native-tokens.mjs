@@ -23,6 +23,8 @@ const keys = {
   accent: 'accent',
   accentSoft: 'accent-soft',
   accentHover: 'accent-hover',
+  primary: 'primary',
+  primaryActive: 'primary-active',
   primaryInk: 'primary-ink',
   danger: 'danger',
   backdrop: 'backdrop',
@@ -33,7 +35,14 @@ for (const mode of ['light', 'dark']) {
   const values = Object.fromEntries(
     [...block.matchAll(/--cake-([\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2]])
   )
-  themes[mode] = Object.fromEntries(Object.entries(keys).map(([name, token]) => [name, values[token]]))
+  themes[mode] = Object.fromEntries(
+    Object.entries(keys).map(([name, token]) => {
+      const value = values[token]
+      // React Native cannot resolve CSS variables, so every token must be a literal color.
+      if (!value || value.includes('var(')) throw new Error(`Native token ${name} has no literal ${mode} value.`)
+      return [name, value]
+    })
+  )
 }
 const rawOutput =
   '// Generated from CakeUI Web pink theme. Run npm run native:tokens.\nexport const cakeColors = ' +

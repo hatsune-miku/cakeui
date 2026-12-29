@@ -53,6 +53,7 @@
 @use './components/WhatsThis/index' as WhatsThis;
 @use './styles/scrollbars';
 @use './components/ThemePersonalization/index' as ThemePersonalization;
+@use './styles/jelly';
 
 :where(.cake-theme, .cake-theme *) {
   outline: none;

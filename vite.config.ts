@@ -38,6 +38,21 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     {
+      // The package names its bold face as a separate family; the Gallery needs one family with two weights.
+      name: 'cakeui-round-font-weights',
+      enforce: 'pre',
+      transform: (code, id) =>
+        id.includes('/hcqyt/dist/ChillRoundF')
+          ? {
+              // WebKit fails some slices when their local() source is missing on the device.
+              code: code
+                .replaceAll('font-family:"寒蝉全圆体 Bold"', 'font-family:"寒蝉全圆体"')
+                .replace(/local\([^)]*\),\s*/g, ''),
+              map: null,
+            }
+          : undefined,
+    },
+    {
       name: 'cakeui-plaintext-docs',
       configureServer: (server) => serveDocumentation(server, server.config.publicDir),
       configurePreviewServer: (server) =>
@@ -47,6 +62,8 @@ export default defineConfig(({ mode }) => ({
   build:
     mode === 'demo'
       ? {
+          // Glyph slices stay separate files, otherwise small ones inflate the font stylesheet.
+          assetsInlineLimit: (file: string) => (file.endsWith('.woff2') ? false : undefined),
           outDir: 'demo-dist',
           rollupOptions: { input: { gallery: 'index.html', slides: 'slides.html', report: 'report.html' } },
         }

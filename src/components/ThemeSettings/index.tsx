@@ -14,6 +14,7 @@ import {
 } from '../../theme'
 import type { ThemeConfig, ThemeForeground, ThemePreset, ThemeStorageAdapter } from '../../theme'
 import { ThemeContext } from '../../theme/context'
+import { isSpecialScheme } from '../../theme/presets'
 import { useThemeMode } from '../../theme/useMode'
 import { Button, type ButtonProps } from '../Button'
 import { CheckBox } from '../CheckBox'
@@ -119,6 +120,7 @@ export function ThemeSettings({
   const options = resolveThemeOptions(draft)
   const resolvedMode = useThemeMode(draft)
   const textLabels = textCopy(scope.locale)
+  const special = isSpecialScheme(draft.scheme)
   const invalid = draft.scheme === 'custom' && !normalizeThemeColor(colorText)
 
   useEffect(() => {
@@ -346,116 +348,131 @@ export function ThemeSettings({
             ))}
           </div>
         </div>
-        <div className="cake-theme-settings-group" role="radiogroup" aria-labelledby={id + '-foreground-label'}>
-          <div className="cake-theme-settings-legend" id={id + '-foreground-label'}>
-            {copy.foreground}
-          </div>
-          <div className="cake-theme-settings-options">
-            {(['auto', 'light', 'dark'] as const).map((foreground) => (
-              <RadioButton
-                key={foreground}
-                name={id + '-foreground'}
-                checked={options.foreground === foreground}
-                onChange={() => change(updateThemeConfig(draft, { foreground }))}
-              >
-                {copy[foreground === 'auto' ? 'auto' : foreground === 'light' ? 'lightForeground' : 'darkForeground']}
-              </RadioButton>
-            ))}
-          </div>
-        </div>
-        <CheckBox
-          checked={options.buttonBorder ?? false}
-          onChange={(event) => change(updateThemeConfig(draft, { buttonBorder: event.currentTarget.checked }))}
-        >
-          {copy.buttonBorder ?? (scope.locale === 'zh-CN' ? '普通按钮细边框' : 'Thin borders on default buttons')}
-        </CheckBox>
+        {!special && (
+          <>
+            <div className="cake-theme-settings-group" role="radiogroup" aria-labelledby={id + '-foreground-label'}>
+              <div className="cake-theme-settings-legend" id={id + '-foreground-label'}>
+                {copy.foreground}
+              </div>
+              <div className="cake-theme-settings-options">
+                {(['auto', 'light', 'dark'] as const).map((foreground) => (
+                  <RadioButton
+                    key={foreground}
+                    name={id + '-foreground'}
+                    checked={options.foreground === foreground}
+                    onChange={() => change(updateThemeConfig(draft, { foreground }))}
+                  >
+                    {
+                      copy[
+                        foreground === 'auto' ? 'auto' : foreground === 'light' ? 'lightForeground' : 'darkForeground'
+                      ]
+                    }
+                  </RadioButton>
+                ))}
+              </div>
+            </div>
+            <CheckBox
+              checked={options.buttonBorder ?? false}
+              onChange={(event) => change(updateThemeConfig(draft, { buttonBorder: event.currentTarget.checked }))}
+            >
+              {copy.buttonBorder ?? (scope.locale === 'zh-CN' ? '普通按钮细边框' : 'Thin borders on default buttons')}
+            </CheckBox>
+          </>
+        )}
         <CheckBox
           checked={draft.allowTextSelection ?? false}
           onChange={(event) => change(updateThemeConfig(draft, { allowTextSelection: event.currentTarget.checked }))}
         >
           {copy.allowTextSelection ?? (scope.locale === 'zh-CN' ? '允许文本选中' : 'Allow text selection')}
         </CheckBox>
-        <div className="cake-theme-settings-threshold">
-          <label className="cake-theme-settings-threshold-label" htmlFor={id + '-threshold'}>
-            {textLabels.threshold}
-            <output>{draft.foregroundThreshold ?? 18}</output>
-          </label>
-          <Slider
-            id={id + '-threshold'}
-            min={0}
-            max={100}
-            step={1}
-            value={draft.foregroundThreshold ?? 18}
-            onChange={(event) =>
-              change(updateThemeConfig(draft, { foregroundThreshold: Number(event.currentTarget.value) }))
-            }
-          />
-          <div className="cake-theme-settings-threshold-actions">
-            <span>{textLabels.thresholdHelp}</span>
-            <Button
-              size="small"
-              variant="ghost"
-              onClick={() => change(updateThemeConfig(draft, { foregroundThreshold: 18 }))}
-            >
-              {textLabels.resetThreshold}
-            </Button>
-          </div>
-        </div>
-        <details className="cake-theme-settings-details">
-          <summary className="cake-theme-settings-summary">
-            {textLabels.adjustments}
-            <span>{copy[resolvedMode]}</span>
-          </summary>
-          <div className="cake-theme-settings-adjustments">
-            {textRoles.map((role) => (
-              <div className="cake-theme-settings-adjustment" key={role}>
-                <label htmlFor={id + '-role-' + role}>{textLabels[role]}</label>
-                <ComboBox
-                  id={id + '-role-' + role}
-                  value={options.textRoles?.[resolvedMode]?.[role] ?? 'inherit'}
-                  onChange={(event) => {
-                    const value = event.currentTarget.value
-                    const next = { ...options.textRoles, [resolvedMode]: { ...options.textRoles?.[resolvedMode] } }
-                    if (value === 'inherit') delete next[resolvedMode]![role]
-                    else next[resolvedMode]![role] = value as ThemeForeground
-                    change(updateThemeConfig(draft, { textRoles: next }))
-                  }}
+        {!special && (
+          <>
+            <div className="cake-theme-settings-threshold">
+              <label className="cake-theme-settings-threshold-label" htmlFor={id + '-threshold'}>
+                {textLabels.threshold}
+                <output>{draft.foregroundThreshold ?? 18}</output>
+              </label>
+              <Slider
+                id={id + '-threshold'}
+                min={0}
+                max={100}
+                step={1}
+                value={draft.foregroundThreshold ?? 18}
+                onChange={(event) =>
+                  change(updateThemeConfig(draft, { foregroundThreshold: Number(event.currentTarget.value) }))
+                }
+              />
+              <div className="cake-theme-settings-threshold-actions">
+                <span>{textLabels.thresholdHelp}</span>
+                <Button
+                  size="small"
+                  variant="ghost"
+                  onClick={() => change(updateThemeConfig(draft, { foregroundThreshold: 18 }))}
                 >
-                  <option value="inherit">{textLabels.followGlobal}</option>
-                  {(['auto', 'light', 'dark'] as const).map((value) => (
-                    <option value={value} key={value}>
-                      {textLabels[value]}
-                    </option>
-                  ))}
-                </ComboBox>
+                  {textLabels.resetThreshold}
+                </Button>
               </div>
-            ))}
-            <p className="cake-theme-settings-adjustment-hint">{textLabels.gesture}</p>
-            {Object.entries(options.components?.[resolvedMode] ?? {}).map(([key, rule]) => (
-              <div className="cake-theme-settings-adjustment" key={key}>
-                <span className="cake-theme-settings-component-label">{rule.label}</span>
-                <ComboBox
-                  aria-label={rule.label + ' — ' + textLabels.title}
-                  value={rule.foreground}
-                  onChange={(event) => {
-                    const value = event.currentTarget.value
-                    const next = { ...options.components, [resolvedMode]: { ...options.components?.[resolvedMode] } }
-                    if (value === 'inherit') delete next[resolvedMode]![key]
-                    else next[resolvedMode]![key] = { ...rule, foreground: value as ThemeForeground }
-                    change(updateThemeConfig(draft, { components: next }))
-                  }}
-                >
-                  <option value="inherit">{textLabels.clear}</option>
-                  {(['auto', 'light', 'dark'] as const).map((value) => (
-                    <option value={value} key={value}>
-                      {textLabels[value]}
-                    </option>
-                  ))}
-                </ComboBox>
+            </div>
+            <details className="cake-theme-settings-details">
+              <summary className="cake-theme-settings-summary">
+                {textLabels.adjustments}
+                <span>{copy[resolvedMode]}</span>
+              </summary>
+              <div className="cake-theme-settings-adjustments">
+                {textRoles.map((role) => (
+                  <div className="cake-theme-settings-adjustment" key={role}>
+                    <label htmlFor={id + '-role-' + role}>{textLabels[role]}</label>
+                    <ComboBox
+                      id={id + '-role-' + role}
+                      value={options.textRoles?.[resolvedMode]?.[role] ?? 'inherit'}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value
+                        const next = { ...options.textRoles, [resolvedMode]: { ...options.textRoles?.[resolvedMode] } }
+                        if (value === 'inherit') delete next[resolvedMode]![role]
+                        else next[resolvedMode]![role] = value as ThemeForeground
+                        change(updateThemeConfig(draft, { textRoles: next }))
+                      }}
+                    >
+                      <option value="inherit">{textLabels.followGlobal}</option>
+                      {(['auto', 'light', 'dark'] as const).map((value) => (
+                        <option value={value} key={value}>
+                          {textLabels[value]}
+                        </option>
+                      ))}
+                    </ComboBox>
+                  </div>
+                ))}
+                <p className="cake-theme-settings-adjustment-hint">{textLabels.gesture}</p>
+                {Object.entries(options.components?.[resolvedMode] ?? {}).map(([key, rule]) => (
+                  <div className="cake-theme-settings-adjustment" key={key}>
+                    <span className="cake-theme-settings-component-label">{rule.label}</span>
+                    <ComboBox
+                      aria-label={rule.label + ' — ' + textLabels.title}
+                      value={rule.foreground}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value
+                        const next = {
+                          ...options.components,
+                          [resolvedMode]: { ...options.components?.[resolvedMode] },
+                        }
+                        if (value === 'inherit') delete next[resolvedMode]![key]
+                        else next[resolvedMode]![key] = { ...rule, foreground: value as ThemeForeground }
+                        change(updateThemeConfig(draft, { components: next }))
+                      }}
+                    >
+                      <option value="inherit">{textLabels.clear}</option>
+                      {(['auto', 'light', 'dark'] as const).map((value) => (
+                        <option value={value} key={value}>
+                          {textLabels[value]}
+                        </option>
+                      ))}
+                    </ComboBox>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </details>
+            </details>
+          </>
+        )}
       </Dialog>
     </>
   )

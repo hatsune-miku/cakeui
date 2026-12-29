@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test'
+import { type Locator, type Page, expect, test } from '@playwright/test'
 
 async function open(page: Page, hash = '') {
   await page.goto('/report.html' + hash)
@@ -8,6 +8,21 @@ async function open(page: Page, hash = '') {
 async function choose(page: Page, label: string) {
   await page.mouse.click(180, 240, { button: 'right' })
   await page.locator('.report-menu button').filter({ hasText: label }).first().click()
+}
+/** Focus returns to the deck one frame after a button or menu closes; keys sent earlier go nowhere. */
+async function deckFocus(page: Page) {
+  await expect(page.locator('.presentation-deck:not([inert])')).toBeFocused()
+}
+/** The page tree and fonts still resize the slide shortly after it appears. */
+async function settledBox(target: Locator) {
+  let box = await target.boundingBox()
+  await expect(async () => {
+    const previous = box
+    await target.page().waitForTimeout(250)
+    box = await target.boundingBox()
+    expect(box).toEqual(previous)
+  }).toPass()
+  return box
 }
 async function checkVisibleSlides(page: Page, count: number) {
   const slides = page.locator('.cake-slide-deck-page>.report-slide:visible')
@@ -50,10 +65,12 @@ test('report uses the standalone palette, embedded heading face, tree, anchors a
   await page.reload()
   await expect(page.locator('.report-counter')).toHaveText('02.1 / 6')
   await page.getByRole('button', { name: '返回上级' }).click()
+  await deckFocus(page)
   await page.keyboard.press('ArrowRight')
   await expect(page).toHaveURL(/#review$/)
   await choose(page, '平铺播放')
   await expect(page.locator('.deck-wrap')).toHaveAttribute('data-playback', 'flat')
+  await deckFocus(page)
   await page.keyboard.press('ArrowLeft')
   await expect(page).toHaveURL(/#directions$/)
   await page.keyboard.press('End')
@@ -73,7 +90,7 @@ test('report menus, timer, notes, image and fullscreen stay usable together', as
   await open(page, '#routes')
   const handle = page.locator('.page-note-handle:visible')
   await expect(handle).toHaveCount(1)
-  const before = await handle.boundingBox()
+  const before = await settledBox(handle)
   await handle.press('ArrowLeft')
   expect((await handle.boundingBox())!.x).toBeLessThan(before!.x)
   await handle.press('Home')

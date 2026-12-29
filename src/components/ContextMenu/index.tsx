@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { MenuContext } from './context'
 
-import { cx } from '../../utils'
+import { cx, layoutSize } from '../../utils'
 
 function MenuLayer({ host, children }: { host?: Element; children: ReactNode }) {
   return host ? createPortal(children, host) : children
@@ -119,7 +119,7 @@ export function ContextMenu({
     const element = popup.current
     if (!point || !element) return
     element.showPopover()
-    const rect = element.getBoundingClientRect()
+    const rect = layoutSize(element)
     element.style.left = `${Math.max(8, Math.min(point.x, window.innerWidth - rect.width - 8))}px`
     element.style.top = `${Math.max(8, Math.min(point.y, window.innerHeight - rect.height - 8))}px`
     const first = element.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')

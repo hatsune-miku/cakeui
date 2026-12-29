@@ -17,12 +17,15 @@
   box-sizing: border-box;
 }
 .cake-slide-tree-toggle {
-  padding: 3px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0;
   border: 0;
   border-radius: 4px;
   color: inherit;
   background: transparent;
-  font: 18px / 1.2 var(--cake-presentation-font, 'Segoe UI', system-ui, sans-serif);
   cursor: pointer;
   &:hover {
     color: var(--cake-presentation-accent, #3d658f);

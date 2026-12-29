@@ -1,7 +1,7 @@
 import {
   type ResolvedThemeMode,
   type ThemePackage,
-  type ThemePreset,
+  type ThemePalettePreset,
   parseThemePackage,
   resolveThemePreset,
   themePackageFromPreset,
@@ -192,7 +192,7 @@ export function fieldsForTokens(tokens: Record<string, string>) {
 
 export const maxDesignerModes = ['light', 'dark'] as const
 
-export function newTemplateDraft(template: ThemePreset): ThemePackage {
+export function newTemplateDraft(template: ThemePalettePreset): ThemePackage {
   const preset = resolveThemePreset(template)
   return themePackageFromPreset(template, {
     id: 'my-' + template,

@@ -1,4 +1,7 @@
-export type ThemePreset = 'blue' | 'pink' | 'gold' | 'dousha' | 'dousha-classic' | 'grape' | 'flame'
+/** `jelly` is a special edition: its stylesheet layer also changes shape, type and motion. */
+export type ThemePreset = 'blue' | 'pink' | 'gold' | 'dousha' | 'dousha-classic' | 'grape' | 'flame' | 'jelly'
+/** Presets that only change color and can be exported as JSON theme packages. */
+export type ThemePalettePreset = Exclude<ThemePreset, 'jelly'>
 export type ThemeScheme = ThemePreset | 'custom' | 'package'
 export type ThemeMode = 'system' | 'light' | 'dark'
 export type ResolvedThemeMode = 'light' | 'dark'
@@ -48,7 +51,7 @@ export interface ThemePackage {
   name: string
   description?: string
   /** Built-in palette this package was derived from, when known. */
-  basedOn?: ThemePreset
+  basedOn?: ThemePalettePreset
   modes: Record<ResolvedThemeMode, { tokens: Record<string, string> }>
 }
 export type ThemePackageValidation =
@@ -92,6 +95,8 @@ export interface ThemePresetInfo {
   name: string
   reference: string
   foreground: ThemeForeground
+  /** Special editions have a fixed look, fewer settings and no JSON theme package. */
+  special?: boolean
 }
 export interface ThemeContrastIssue {
   pair: ThemePairName

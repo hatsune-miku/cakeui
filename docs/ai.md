@@ -44,7 +44,7 @@ CakeUI 使用 React、TypeScript 和 SCSS，组件保留原生 HTML 结构和事
 
 两种方式使用相同的组件 Props、原生事件和 children 组合规则。CDN 版本只改变加载方式，不额外提供 slides 编辑器或数据格式。下面分别给出基础组件和 presentation 示例。
 
-版本要求：presentation、theme 子入口、ThemeSettings 和浏览器 IIFE 从 `0.4.0` 起提供；主题包 API、主题设计器及内置蓝 / 金选中控件前景修正从 `0.10.0` 起提供。使用 SlideReport 与 `@a1knla/cakeui/presentation/report.css` 需要 `0.11.0` 或更高版本。`CakeUI.version` 表示构建版本；`https://vanillacake.cn/cakeui-dist/manifest.json` 记录来源、版本和文件摘要，稳定发布的 source 为 npm。固定版本地址为 `https://vanillacake.cn/cakeui-dist/releases/0.4.0/`，追加 `cakeui.min.js` 或 `cakeui.css`。
+版本要求：presentation、theme 子入口、ThemeSettings 和浏览器 IIFE 从 `0.4.0` 起提供；主题包 API、主题设计器及内置蓝 / 金选中控件前景修正从 `0.10.0` 起提供。使用 SlideReport 与 `@a1knla/cakeui/presentation/report.css` 需要 `0.11.0` 或更高版本，特别版主题 `jelly` 需要 `1.0.0` 或更高版本。`CakeUI.version` 表示构建版本；`https://vanillacake.cn/cakeui-dist/manifest.json` 记录来源、版本和文件摘要，稳定发布的 source 为 npm。固定版本地址为 `https://vanillacake.cn/cakeui-dist/releases/0.4.0/`，追加 `cakeui.min.js` 或 `cakeui.css`。
 
 ### 通过 npm 使用
 
@@ -270,7 +270,7 @@ TextBox / TextArea / NumberBox、ComboBox 的搜索输入和 LogView 允许选�
 
 ### CakeProvider
 
-原生 div，ref 指向该 div。可选 `theme='blue'`、`mode='system'`、`density='comfortable'`。theme 为七种 ThemePreset；mode 为 light / dark / system；density 为 comfortable / compact。`accentColor?: string` 启用单色自定义，接受不透明 HEX / RGB；`foreground='auto'` 可取 auto / light / dark，控制全局语义文字与继承文字色的图标，不改变填充背景。`locale='en'` 可设 zh-CN，控制内置局部调整与组件菜单的文案。无效颜色抛出 TypeError，表单应先用 normalizeThemeColor 校验。
+原生 div，ref 指向该 div。可选 `theme='blue'`、`mode='system'`、`density='comfortable'`。theme 为八种 ThemePreset（七种配色与特别版 `jelly`）；mode 为 light / dark / system；density 为 comfortable / compact。`accentColor?: string` 启用单色自定义，接受不透明 HEX / RGB；`foreground='auto'` 可取 auto / light / dark，控制全局语义文字与继承文字色的图标，不改变填充背景。`locale='en'` 可设 zh-CN，控制内置局部调整与组件菜单的文案。无效颜色抛出 TypeError，表单应先用 normalizeThemeColor 校验。
 
 Provider 是可嵌套的 CSS 容器，产生实际 DOM，设置背景、文字色、字体、字号与行高。内部 context 为 ThemeSettings 提供已应用配置和临时预览，不创建全局服务或 body portal。嵌套 Provider 按自己的 Props 和默认值重新确定主题，不自动继承外层 Props。system 用 CSS 媒体查询响应系统明暗；SSR 同时输出两套变量，首屏不依赖客户端检测。不使用 Provider 时根变量默认蓝色浅色，不跟随系统变暗。
 
@@ -280,9 +280,9 @@ Provider 是可嵌套的 CSS 容器，产生实际 DOM，设置背景、文字�
 
 ### ThemeSettings
 
-必须放在 CakeProvider 内；输出一个原生 Button 入口、可选存储错误 status 和一个 Dialog，ref 指向入口按钮。透传 ButtonProps（除 onClick），children 默认 Theme；disabled / loading 状态不可打开。`labels?: Partial<ThemeSettingsLabels>` 覆盖入口、标题、分组、操作、错误和加载文案；内置预设名称为蓝、粉、金、豆沙、绿豆沙、葡萄、Flame。`onOpenChange?: (open: boolean) => void` 通知打开和关闭。
+必须放在 CakeProvider 内；输出一个原生 Button 入口、可选存储错误 status 和一个 Dialog，ref 指向入口按钮。透传 ButtonProps（除 onClick），children 默认 Theme；disabled / loading 状态不可打开。`labels?: Partial<ThemeSettingsLabels>` 覆盖入口、标题、分组、操作、错误和加载文案；内置预设名称为蓝、粉、金、豆沙、绿豆沙、葡萄、Flame、果冻。`onOpenChange?: (open: boolean) => void` 通知打开和关闭。
 
-弹窗的三个单选分组使用带 aria-labelledby 的 div role=radiogroup，内部保留原生 radio 与同名分组，避免系统 WebKit 在首次交互时重新计算 fieldset / legend 高度。弹窗包含七预设、自定义颜色选择器与 HEX / RGB 文本框、system / light / dark 背景、auto / light / dark 全局文字、普通按钮细边框、明暗阈值以及折叠的局部调整。细边框默认关闭，可用 `labels.buttonBorder` 自定义名称。“允许文本选中”默认关闭，对当前 Provider 的所有配色生效；`labels.allowTextSelection` 可覆盖其文案。模式、前景和细边框按方案分别记忆；切换预设不清除自定义颜色。每次打开从已应用配置建立草稿，修改立即在当前 Provider 预览。应用提交；取消、Esc、关闭按钮、遮罩和卸载撤销预览；恢复默认只重置当前方案，仍需应用才提交。无效输入显示错误，保留最后有效预览并禁用应用。打开聚焦当前方案，原生 radio 支持方向键，Dialog 约束 Tab 并在关闭时恢复入口焦点；弹窗高度固定为 min(640px, 100dvh - 48px)，切换配色、明暗和自定义颜色时尺寸与位置不变；空间不足时只有正文滚动，标题与底部操作始终可见。默认圆角 32px，继承可覆盖的 --cake-radius-dialog。
+弹窗的三个单选分组使用带 aria-labelledby 的 div role=radiogroup，内部保留原生 radio 与同名分组，避免系统 WebKit 在首次交互时重新计算 fieldset / legend 高度。弹窗包含八种预设、自定义颜色选择器与 HEX / RGB 文本框、system / light / dark 背景、auto / light / dark 全局文字、普通按钮细边框、明暗阈值以及折叠的局部调整。细边框默认关闭，可用 `labels.buttonBorder` 自定义名称。“允许文本选中”默认关闭，对当前 Provider 的所有配色生效；`labels.allowTextSelection` 可覆盖其文案。模式、前景和细边框按方案分别记忆；切换预设不清除自定义颜色。每次打开从已应用配置建立草稿，修改立即在当前 Provider 预览。应用提交；取消、Esc、关闭按钮、遮罩和卸载撤销预览；恢复默认只重置当前方案，仍需应用才提交。无效输入显示错误，保留最后有效预览并禁用应用。打开聚焦当前方案，原生 radio 支持方向键，Dialog 约束 Tab 并在关闭时恢复入口焦点；弹窗高度固定为 min(640px, 100dvh - 48px)，切换配色、明暗和自定义颜色时尺寸与位置不变；选中特别版 `jelly` 时只显示方案、背景模式与文本选中，弹窗随内容收窄；空间不足时只有正文滚动，标题与底部操作始终可见。默认圆角 32px，继承可覆盖的 --cake-radius-dialog。
 
 `storage?: ThemeStorageAdapter` 可同步或异步，load 返回配置、JSON 字符串、旧配置或 null，save 接收规范化 ThemeConfig。挂载及 adapter 更换时读取并迁移；加载期间禁用入口，读取尚未完成而宿主已更换配置时忽略旧结果。只有应用调用 save；没有适配器就只在内存中使用。保存期间入口用 aria-disabled 阻止再次打开并保留焦点停靠，失败保留已应用效果并显示 status，文字由 labels.storageError 与原始错误信息组成；保存失败时附带重试按钮（labels.retry），重试只再次调用 save。通过 `onStorageError?: (error: unknown, operation: 'load' | 'save') => void` 通知原始错误。读取失败不改变当前配置。适配器应保持引用稳定，避免重复加载；建议同一 Provider 使用一个设置入口。
 
@@ -723,7 +723,7 @@ createRoot(document.getElementById('app')!).render(
 | onIndexChange                     | undefined                    | `(index: number) => void`，用户请求不同页时调用；受控模式需要应用回写                                               |
 | view                              | presentation                 | presentation 固定画布逐页播放；document 连续阅读                                                                    |
 | ratio                             | 16:9                         | `SlideRatio = '16:9' \| '4:3' \| '16:10'`，Slide 可单独覆盖                                                         |
-| theme / mode                      | blue / light                 | 七种 ThemePreset；light / dark / system，system 用 CSS 媒体查询                                                     |
+| theme / mode                      | blue / light                 | 八种 ThemePreset；light / dark / system，system 用 CSS 媒体查询                                                     |
 | config / accentColor / foreground | undefined / undefined / auto | ThemeConfig 优先；accentColor 启用单色；foreground 为 auto / light / dark                                           |
 | keyboard / controls               | true / true                  | 启用区域内快捷键 / 底部按钮；document 不启用翻页快捷键或按钮                                                        |
 | focusIndicator                    | outline                      | outline / none；只控制 deck 根节点焦点描边，不影响 tabIndex、ref.focus、键盘和文本选择；嵌入自有演示外壳时可设 none |
@@ -1433,9 +1433,9 @@ Gallery 的 **主题设计器** 位于 `/?page=designer`，完全在浏览器内
 }
 ```
 
-- `format` 必须是 `cakeui-theme`，`version` 必须是数字 `1`；`id` 是最多 64 字符的小写短横线 slug，`name` 为 1–80 字符，`description` 最多 280 字符，`basedOn` 若存在必须是内置 `ThemePreset`。未知顶层字段与未知 token 会被拒绝。
+- `format` 必须是 `cakeui-theme`，`version` 必须是数字 `1`；`id` 是最多 64 字符的小写短横线 slug，`name` 为 1–80 字符，`description` 最多 280 字符，`basedOn` 若存在必须是 `ThemePalettePreset`（七种内置配色之一，不含 `jelly`）。未知顶层字段与未知 token 会被拒绝。
 - `modes.light.tokens` 与 `modes.dark.tokens` **两个模式都必须完整**，各包含当前引擎的 111 个 `--cake-*` 变量（颜色、透明叠层、阴影、状态、线条及兼容别名）。`--cake-color-scheme` 必须与所在模式一致。值只接受非空、最长 300 字符的安全 CSS 字面值；拒绝分号、花括号、尖括号、控制字符、`url()`、`expression()` 与 `@import`。颜色字面值支持 HEX / `rgb()` / `rgba()`（内置旧主题含透明与短 HEX）。
-- 七种内置配色已全部抽象为深度冻结的主题包：`builtInThemePackages`（按 `themePresets` 顺序的只读数组）、`getBuiltInThemePackage(id)`（取只读包）与 `themePackageFromPreset(id, { id?, name?, description? })`（返回可编辑的新副本，`basedOn` 指向模板）。内置包重新生成时与对应预设的 111 个变量、23 个语义色对及空 `contrastIssues` 完全一致。
+- 除特别版 `jelly` 外的七种内置配色已全部抽象为深度冻结的主题包：`builtInThemePackages`（按 `themePresets` 顺序的只读数组）、`getBuiltInThemePackage(id)`（取只读包）与 `themePackageFromPreset(id, { id?, name?, description? })`（返回可编辑的新副本，`basedOn` 指向模板）。内置包重新生成时与对应预设的 111 个变量、23 个语义色对及空 `contrastIssues` 完全一致。
 - `validateThemePackage(input)` 接受对象或 JSON 文本，返回 `{ valid, value, errors }`；`parseThemePackage(input)` 校验并返回规范化副本，失败抛含完整错误清单的 `TypeError`；`serializeThemePackage(pkgOrJson)` 输出排序稳定、两空格缩进、末尾换行的规范 JSON。三者均为纯函数，不访问 DOM、网络或存储。
 - 结构合法不等于对比度合格：`parseThemePackage` 不拒绝低对比度作者配色；`generateThemePackage(pkg, mode)` 和 `generateTheme(config)` 会把每个低于 4.5:1 的语义对列入 `contrastIssues`（`reason: 'foreground-choice'`）。设计器实时显示同类读数并警告，但允许导入、导出与预览，由作者决定是否发布。
 - `themePackageToConfig(pkg, { mode?, allowTextSelection? })` 转为 `ThemeConfig`：`scheme: 'package'`、嵌入规范化 `themePackage`、`options.package.mode` 缺省 `system`。`updateThemeConfig(config, { mode })` 保留包；切换到普通预设或 `resetThemeScheme` 会清除包并返回普通方案。`validateThemeConfig` / `serializeThemeConfig` / `migrateThemeConfig` 支持该可选字段，并拒绝 `scheme: 'package'` 缺失包或普通 scheme 携带包。
@@ -1444,7 +1444,18 @@ Gallery 的 **主题设计器** 位于 `/?page=designer`，完全在浏览器内
 
 主题设计器复用同一份公开 API 进行预览、导入、导出与应用，不维护第二套颜色模型；无网络、无后端、无第三方拾色器依赖。导入失败不会替换当前草稿，只在页面状态中报告。
 
-七种预设分别有 light / dark 变体，背景模式独立于配色。可以在同页使用多个 Provider，菜单与 Dialog 保留在所属 DOM 作用域中。全量变量与十四套预设的精确值见自动生成附录。
+八种预设分别有 light / dark 变体，背景模式独立于配色。可以在同页使用多个 Provider，菜单与 Dialog 保留在所属 DOM 作用域中。全量变量与十六套预设的精确值见自动生成附录。
+
+#### 特别版主题 jelly
+
+`<CakeProvider theme="jelly">` 是特别版：除颜色外，还更换圆角、字号、字重、描边、底部实色投影和全部动效。从 `1.0.0` 起提供，可在 [Gallery](https://gallery.vanillacake.cn/?theme=jelly) 查看。
+
+- 生效范围是带 `data-theme="jelly"` 的 Provider，到内层其他主题的 Provider 为止。形状与动效层使用 CSS `@scope`；不支持的浏览器仍得到完整配色，形状保持标准样式。
+- 使用 `applyTheme` 或静态 HTML 时，容器需要同时带 `class="cake-theme"`、`data-theme="jelly"` 与 `data-mode="light | dark | system"`；`applyTheme` 只写颜色变量，不写这些属性。
+- 库不内置字体，默认按 Fredoka、寒蝉全圆体、系统圆体依次回退。需要一致的圆体时，由应用加载 `@fontsource-variable/fredoka` 与 `@chinese-fonts/hcqyt`（字体均为 OFL 1.1），也可用 `--cake-font` 换成自己的字体。
+- 可定制内容较少：ThemeSettings 只保留方案、背景模式和文本选中，右键与 Alt+Shift+C 的文字颜色菜单停用；`jelly` 不进入 `builtInThemePackages`，也不能作为主题包的 `basedOn`。
+- 系统开启减少动态效果时，弹跳、循环和入场动画全部停用。
+- 幻灯片组件只应用配色，不改变形状与动效。
 
 | 方案           | 参考色  | 特征                                   |
 | -------------- | ------- | -------------------------------------- |
@@ -1466,7 +1477,7 @@ Gallery 的 **主题设计器** 位于 `/?page=designer`，完全在浏览器内
 
 | API                                               | 行为                                                                                                                   |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| themePresets / resolveThemePreset(id)             | 只读七预设元数据；未知 id 抛错                                                                                         |
+| themePresets / resolveThemePreset(id)             | 只读八预设元数据，特别版带 `special: true`；未知 id 抛错                                                               |
 | normalizeThemeColor(value)                        | #RGB / #RRGGBB（可省略 #）、逗号或空格分隔 RGB、百分比 RGB → 小写 #rrggbb；无效返回 null；拒绝 alpha、越界、混用百分比 |
 | createThemeConfig(input?)                         | 默认 blue、system、auto，自定义色默认 #cfe2f5；校验失败抛 TypeError                                                    |
 | validateThemeConfig(value)                        | 返回 valid 和规范化 config，或 errors；不修改输入                                                                      |
@@ -1592,7 +1603,7 @@ prefers-reduced-motion: reduce 将三个时长变量设为 0，并关闭 Spinner
 | 日志不再自动滚到底      | 用户已经上翻，距离底部不少于 24px；follow 不负责无条件抢回滚动                            |
 | 构建报告导出不存在      | 对照 src/index.ts 和 Props 附录；不要按其他 UI 库命名猜测                                 |
 
-目前不提供日期日历组件、树、富文本编辑器、多级菜单、拖拽系统、虚拟列表、Drawer 或 SidePanel。需要这些功能时先说明应用需求，再决定组合原生能力或增加独立实现，不伪造现有导出。
+日期选择使用 DatePicker，它只支持单个日期。基础入口目前不提供独立的日历面板、日期范围选择、树、富文本编辑器、多级菜单、拖拽系统、虚拟列表、Drawer 或 SidePanel；SlideTree 与 SlideSubmenu 是 presentation 入口中的演示导航组件，不作为通用的树和多级菜单使用。需要这些功能时先说明应用需求，再决定组合原生能力或增加独立实现，不伪造现有导出。
 
 ## 8. 仓库结构、开发与验证
 
@@ -1637,7 +1648,7 @@ npm run build:demo    # 检查文档后输出静态 Gallery，包含两个纯文
 npm run test:browser  # Chrome 真实交互、窄屏与 axe 检查
 npm run test:package  # 打包、离线安装、公开导出、SSR、文档示例类型与消费构建
 npm run format        # 项目格式化
-npm run check         # 文档、类型、单元 / 发布保护测试、库与 Gallery 构建、格式检查
+npm run check         # 文档、原生配色、类型、单元 / 发布保护测试、库与 Gallery 构建、格式检查
 ```
 
 Windows 浏览器测试使用已安装 Google Chrome，其他系统需要先安装 Playwright Chromium。DOM 测试不能代替原生 dialog / Popover / picker 的真实浏览器验证。自动 axe 检查不能代替完整辅助技术人工验证。

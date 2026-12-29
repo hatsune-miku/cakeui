@@ -4,6 +4,7 @@ import {
   THEME_PACKAGE_FORMAT,
   THEME_PACKAGE_VERSION,
   type ThemePackage,
+  type ThemePalettePreset,
   applyTheme,
   applyThemePackage,
   builtInThemePackages,
@@ -24,15 +25,17 @@ import {
   validateThemePackage,
 } from '../src/theme'
 
+const palettes = themePresets.filter((preset) => !preset.special) as { id: ThemePalettePreset; name: string }[]
+
 function mutablePackage(id: Parameters<typeof themePackageFromPreset>[0] = 'flame'): ThemePackage {
   return themePackageFromPreset(id, { id: 'my-' + id, name: '我的主题', description: '可编辑的主题包' })
 }
 
 describe('built-in theme packages', () => {
-  it('exposes every preset as a deeply frozen complete light/dark package', () => {
-    expect(builtInThemePackages.map((pkg) => pkg.id)).toEqual(themePresets.map((preset) => preset.id))
+  it('exposes every plain palette as a deeply frozen complete light/dark package', () => {
+    expect(builtInThemePackages.map((pkg) => pkg.id)).toEqual(palettes.map((preset) => preset.id))
     expect(builtInThemePackages).toHaveLength(7)
-    for (const preset of themePresets) {
+    for (const preset of palettes) {
       const pkg = getBuiltInThemePackage(preset.id)
       expect(pkg.format).toBe(THEME_PACKAGE_FORMAT)
       expect(pkg.version).toBe(THEME_PACKAGE_VERSION)
@@ -51,8 +54,14 @@ describe('built-in theme packages', () => {
     expect(getBuiltInThemePackage('flame').name).toBe('Flame')
   })
 
+  it('leaves the special edition out of JSON packages because its shape cannot travel with colors', () => {
+    expect(() => getBuiltInThemePackage('jelly' as ThemePalettePreset)).toThrow(TypeError)
+    const invalid = validateThemePackage({ ...mutablePackage(), basedOn: 'jelly' })
+    expect(invalid.valid).toBe(false)
+  })
+
   it('reapplies every built-in JSON snapshot byte-for-byte through the package API', () => {
-    for (const preset of themePresets)
+    for (const preset of palettes)
       for (const mode of ['light', 'dark'] as const) {
         const original = generateTheme(createThemeConfig({ scheme: preset.id, mode }))
         const pkg = parseThemePackage(serializeThemePackage(getBuiltInThemePackage(preset.id)))

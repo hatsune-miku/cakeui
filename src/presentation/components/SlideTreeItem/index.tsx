@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 
+import { ChevronGlyph } from '../../../glyphs'
 import { cx } from '../../../utils'
 import { SlideTreeLabelsContext } from '../../slide-tree-context'
 
@@ -62,7 +63,7 @@ export function SlideTreeItem({
             aria-controls={groupId}
             onClick={toggle}
           >
-            <span aria-hidden="true">{open ? '⌄' : '›'}</span>
+            <ChevronGlyph direction={open ? 'down' : 'right'} />
           </button>
         ) : (
           <span className="cake-slide-tree-spacer" aria-hidden="true" />

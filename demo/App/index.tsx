@@ -10,6 +10,7 @@ import { FeedbackDemo } from './components/FeedbackDemo'
 import { FormsDemo } from './components/FormsDemo'
 import { Guide } from './components/Guide'
 import { Icon, type IconName } from './components/Icon'
+import { JellyHero } from './components/JellyHero'
 import { LogsDemo } from './components/LogsDemo'
 import { NavigationDemo } from './components/NavigationDemo'
 import { OverlaysDemo } from './components/OverlaysDemo'
@@ -30,6 +31,7 @@ import {
   ThemeSettings,
   Toast,
 } from '../../src'
+import * as components from '../../src'
 import {
   type ThemeConfig,
   type ThemeStorageAdapter,
@@ -45,7 +47,9 @@ import { themeLabels } from '../theme-labels'
 
 import './components/Icon/index.scss'
 import './index.scss'
+import './jelly.scss'
 
+const componentCount = Object.keys(components).length
 type Page = 'components' | 'example' | 'presentation' | 'designer' | 'tokens' | 'guide' | 'docs'
 type Category = 'all' | 'basic' | 'input' | 'navigation' | 'data' | 'feedback'
 const nav: { page: Page; label: string; icon: IconName }[] = [
@@ -94,7 +98,15 @@ function defaultThemeConfig() {
   const previous = readSettings()
   return createThemeConfig({ scheme: previous.theme, mode: previous.mode })
 }
+/** `?theme=jelly` opens one preset without replacing the saved settings until the visitor changes something. */
+function readLinkedTheme() {
+  const id = new URLSearchParams(window.location.search).get('theme')
+  const preset = themePresets.find((item) => item.id === id)
+  return preset ? createThemeConfig({ scheme: preset.id, mode: readSettings().mode }) : null
+}
 function readInitialTheme() {
+  const linked = readLinkedTheme()
+  if (linked) return linked
   try {
     const saved = localStorage.getItem(themeStorageKey)
     if (saved) return migrateThemeConfig(saved)
@@ -104,8 +116,15 @@ function readInitialTheme() {
   return defaultThemeConfig()
 }
 const themeStorage: ThemeStorageAdapter = {
-  load: () => localStorage.getItem(themeStorageKey) ?? defaultThemeConfig(),
-  save: (config) => localStorage.setItem(themeStorageKey, serializeThemeConfig(config)),
+  load: () => readLinkedTheme() ?? localStorage.getItem(themeStorageKey) ?? defaultThemeConfig(),
+  save: (config) => {
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('theme')) {
+      url.searchParams.delete('theme')
+      window.history.replaceState(null, '', url)
+    }
+    localStorage.setItem(themeStorageKey, serializeThemeConfig(config))
+  },
 }
 function describeStorageFailure(error: unknown) {
   if (error instanceof DOMException && error.name === 'QuotaExceededError') return '浏览器存储空间已满'
@@ -148,6 +167,10 @@ export function App() {
     document.body.style.background = style.backgroundColor
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', style.backgroundColor)
   }, [serializeThemeConfig(themeConfig), systemDark])
+  useEffect(() => {
+    // The token page previews every preset, so it needs the special edition's fonts as well.
+    if (settings.theme === 'jelly' || page === 'tokens') void import('../jelly-fonts')
+  }, [settings.theme, page])
   useEffect(() => {
     const media = window.matchMedia('(max-width: 700px)')
     function update() {
@@ -397,6 +420,7 @@ export function App() {
           </div>
           {page === 'components' && (
             <>
+              {settings.theme === 'jelly' && <JellyHero />}
               <div className="demo-categories" role="group" aria-label="组件分类">
                 {categories.map((item) => (
                   <button
@@ -407,7 +431,7 @@ export function App() {
                     onClick={() => setCategory(item.id)}
                   >
                     {item.label}
-                    {item.id === 'all' && <span className="demo-category-count">49</span>}
+                    {item.id === 'all' && <span className="demo-category-count">{componentCount}</span>}
                   </button>
                 ))}
               </div>

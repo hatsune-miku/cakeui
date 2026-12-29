@@ -151,7 +151,7 @@ describe('theme colors and semantics', () => {
       }
   })
 
-  it('covers all seven presets, both background modes and every foreground choice', () => {
+  it('covers all eight presets, both background modes and every foreground choice', () => {
     expect(themePresets.map((preset) => preset.id)).toEqual([
       'blue',
       'pink',
@@ -160,7 +160,9 @@ describe('theme colors and semantics', () => {
       'dousha-classic',
       'grape',
       'flame',
+      'jelly',
     ])
+    expect(themePresets.filter((preset) => preset.special).map((preset) => preset.id)).toEqual(['jelly'])
     for (const preset of themePresets)
       for (const mode of ['light', 'dark'] as const)
         for (const foreground of ['auto', 'light', 'dark'] as const) {

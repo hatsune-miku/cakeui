@@ -1,6 +1,6 @@
 # CakeUI
 
-React 19 组件库，使用 TypeScript 和 SCSS，提供 53 个基础组件、21 个 HTML 幻灯片组件、七种预设和单强调色自定义主题。
+React 19 组件库，使用 TypeScript 和 SCSS，提供 53 个基础组件、21 个 HTML 幻灯片组件、七种配色、一款特别版主题和单强调色自定义主题。
 
 [Gallery](https://gallery.vanillacake.cn) · [技术文档](https://gallery.vanillacake.cn/?page=docs) · [npm](https://www.npmjs.com/package/@a1knla/cakeui)
 
@@ -27,9 +27,9 @@ export function App() {
 }
 ```
 
-`theme`：`blue` / `pink` / `gold` / `dousha` / `dousha-classic` / `grape` / `flame`；`mode`：`light` / `dark` / `system`。单色主题用 `<CakeProvider accentColor="#70569b">`，可在容器中放入 `ThemeSettings` 预览、应用和取消。支持全局文字明暗阈值、按用途覆盖与长按右键调整单个组件；已有主题存储适配器会保存这些偏好，`locale="zh-CN"` 使用中文调整界面。纯计算接口从 `@a1knla/cakeui/theme` 导入；[配置、存储适配器和迁移说明](docs/ai.md#6-主题变量与动效)。组件支持原生 HTML 属性，通过 JSX children 组合。`flame` 以 Firefox 的冰粉基底、深莓墨字与莓红主色组成 **Flame** 配色。
+`theme`：`blue` / `pink` / `gold` / `dousha` / `dousha-classic` / `grape` / `flame` / `jelly`；`mode`：`light` / `dark` / `system`。单色主题用 `<CakeProvider accentColor="#70569b">`，可在容器中放入 `ThemeSettings` 预览、应用和取消。支持全局文字明暗阈值、按用途覆盖与长按右键调整单个组件；已有主题存储适配器会保存这些偏好，`locale="zh-CN"` 使用中文调整界面。纯计算接口从 `@a1knla/cakeui/theme` 导入；[配置、存储适配器和迁移说明](docs/ai.md#6-主题变量与动效)。组件支持原生 HTML 属性，通过 JSX children 组合。`flame` 以 Firefox 的冰粉基底、深莓墨字与莓红主色组成 **Flame** 配色。`jelly` 是卡通风格的[特别版](docs/ai.md#特别版主题-jelly)，同时更换圆角、圆体字和弹簧动效，可在 [Gallery](https://gallery.vanillacake.cn/?theme=jelly) 查看，从 1.0.0 起提供。
 
-[Gallery 主题设计器](https://gallery.vanillacake.cn/?page=designer) 可以选一个内置配色作为模板，在网页上逐个调整浅色与深色的完整颜色并实时预览。七种内置配色都可导出为 JSON 主题包；主题包可通过 `parseThemePackage` / `serializeThemePackage` 读写，用 `applyThemePackage`、`themePackageToConfig` 或 `<CakeProvider themePackage={pkg}>` 应用。包内同时保存两套模式各 111 个精确 token，解析、应用与存储均不依赖设计器。
+[Gallery 主题设计器](https://gallery.vanillacake.cn/?page=designer) 可以选一个内置配色作为模板，在网页上逐个调整浅色与深色的完整颜色并实时预览。除 `jelly` 外的七种内置配色都可导出为 JSON 主题包；主题包可通过 `parseThemePackage` / `serializeThemePackage` 读写，用 `applyThemePackage`、`themePackageToConfig` 或 `<CakeProvider themePackage={pkg}>` 应用。包内同时保存两套模式各 111 个精确 token，解析、应用与存储均不依赖设计器。
 
 HTML 幻灯片使用独立入口 `@a1knla/cakeui/presentation` 和样式 `@a1knla/cakeui/presentation/style.css`，支持固定比例、连续阅读、键盘翻页、全屏和打印。参见[示例](https://gallery.vanillacake.cn/?page=presentation)与[API / 完整代码](docs/ai.md#41-html-幻灯片组件)。
 

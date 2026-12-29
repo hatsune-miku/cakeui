@@ -301,6 +301,8 @@ for (const mode of ['light', 'dark'] as const) {
   })
 
   test(`accessibility audit in ${mode} mode tracks the AnyDrop color constraints`, async ({ page }) => {
+    // Audit settled colors instead of a frame inside the light/dark transition.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     if (mode === 'dark') await page.getByRole('button', { name: '切换深色模式' }).click()
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()

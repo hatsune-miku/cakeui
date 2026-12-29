@@ -72,7 +72,7 @@ test('preset and custom state colors match their foregrounds in the actual brows
 test('switch thumbs and checked checkbox marks contrast with their actual fill in every preset', async ({ page }) => {
   await page.goto('/tests/browser/fixtures/theme/')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  const presets = ['blue', 'pink', 'gold', 'dousha', 'dousha-classic', 'grape', 'flame'] as const
+  const presets = ['blue', 'pink', 'gold', 'dousha', 'dousha-classic', 'grape', 'flame', 'jelly'] as const
   const expected = {
     blue: { light: ['rgb(65, 107, 151)', 'rgb(255, 255, 255)'], dark: ['rgb(181, 210, 239)', 'rgb(41, 72, 102)'] },
     gold: { light: ['rgb(139, 101, 74)', 'rgb(255, 255, 255)'], dark: ['rgb(232, 200, 173)', 'rgb(81, 59, 46)'] },

@@ -1,11 +1,11 @@
 import { createThemeConfig } from './config'
 import { generateTheme } from './generate'
 import { parseThemePackage } from './package'
-import { resolveThemePreset, themePresets } from './presets'
+import { palettePresets, resolveThemePreset } from './presets'
 import { THEME_PACKAGE_FORMAT, THEME_PACKAGE_VERSION } from './types'
-import type { ThemePackage, ThemePreset } from './types'
+import type { ThemePackage, ThemePalettePreset } from './types'
 
-const descriptions: Record<ThemePreset, string> = {
+const descriptions: Record<ThemePalettePreset, string> = {
   blue: '通透的蓝白配色，冷调中性表面与清晰蓝色强调。',
   pink: 'AnyDrop 玫红与柔粉基底，圆润温暖的日常界面。',
   gold: '暖金强调与暖色中性表面，像纸页一样柔和。',
@@ -23,7 +23,7 @@ function deepFreeze<T>(value: T): Readonly<T> {
   return value
 }
 
-function buildPresetPackage(id: ThemePreset): ThemePackage {
+function buildPresetPackage(id: ThemePalettePreset): ThemePackage {
   const preset = resolveThemePreset(id)
   return parseThemePackage({
     format: THEME_PACKAGE_FORMAT,
@@ -39,12 +39,12 @@ function buildPresetPackage(id: ThemePreset): ThemePackage {
   })
 }
 
-/** All seven built-in palettes exposed as complete, deeply frozen JSON theme packages. */
+/** The seven built-in palettes as complete, deeply frozen JSON theme packages. Special editions are not included. */
 export const builtInThemePackages: readonly Readonly<ThemePackage>[] = Object.freeze(
-  themePresets.map((preset) => deepFreeze(buildPresetPackage(preset.id)))
+  palettePresets.map((preset) => deepFreeze(buildPresetPackage(preset.id)))
 )
 
-export function getBuiltInThemePackage(id: ThemePreset): Readonly<ThemePackage> {
+export function getBuiltInThemePackage(id: ThemePalettePreset): Readonly<ThemePackage> {
   const pkg = builtInThemePackages.find((item) => item.id === id)
   if (!pkg) throw new TypeError('Unknown CakeUI theme package: ' + id)
   return pkg
@@ -57,7 +57,7 @@ export interface ThemePackagePresetOptions {
 }
 
 /** Fresh editable copy of a built-in package, optionally rebranded as a custom template. */
-export function themePackageFromPreset(id: ThemePreset, options: ThemePackagePresetOptions = {}): ThemePackage {
+export function themePackageFromPreset(id: ThemePalettePreset, options: ThemePackagePresetOptions = {}): ThemePackage {
   const base = getBuiltInThemePackage(id)
   return parseThemePackage({
     format: base.format,

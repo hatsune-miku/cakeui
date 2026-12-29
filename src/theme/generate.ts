@@ -34,6 +34,17 @@ interface Recipe {
   text: ModePair
   /** Strong fill deep enough for white text, so the primary button never pairs a mid tone with black. */
   fill: ModePair
+  /** Hand-picked neutrals that replace the ones derived from the canvas. */
+  neutrals?: Record<'surface' | 'raised' | 'input' | 'muted' | 'soft', ModePair>
+  status?: Record<'success' | 'warning' | 'danger', string>
+  /** Final values for variables whose shape, not just color, belongs to the preset. */
+  variables?: Record<`--cake-${string}`, ModePair>
+}
+const jellyLine: ModePair = ['#d8cbfb', '#4a3d86']
+const jellyDrop: ModePair = ['#c4b2f6', '#0b0819']
+function jellyShadow(depth: number): ModePair {
+  const [light, dark] = [0, 1].map((mode) => `0 0 0 3px ${jellyLine[mode]}, 0 ${depth}px 0 3px ${jellyDrop[mode]}`)
+  return [light, dark]
 }
 // These recipes hand-tune tinted neutrals and strong fills instead of using the generic derivation.
 // Flame takes its ice-pink canvas, plum ink and berry primary from the Firefox palette it records.
@@ -42,6 +53,32 @@ const recipes: Partial<Record<ThemeConfig['scheme'], Recipe>> = {
   'dousha-classic': { canvas: ['#f4f6ee', '#202520'], text: ['#232a22', '#eef2ea'], fill: ['#5f7356', '#52654a'] },
   // Firefox: #fcf2f3 page, #211014 ink, #ed566e highlight seed, #c52d4f strong berry fill.
   flame: { canvas: ['#fcf2f3', '#211014'], text: ['#211014', '#fcf2f3'], fill: ['#c52d4f', '#c52d4f'] },
+  // Sticker-like lavender world of the reference artwork: white cards, thick soft outlines and hard drops.
+  jelly: {
+    canvas: ['#f7f4ff', '#161228'],
+    text: ['#2c2546', '#ece8ff'],
+    fill: ['#6a4fe0', '#7458ea'],
+    neutrals: {
+      surface: ['#ffffff', '#221c3b'],
+      raised: ['#ffffff', '#2a2349'],
+      input: ['#ffffff', '#2a2349'],
+      // Dark enough to stay readable on the pastel blobs behind the page, not just on the canvas.
+      muted: ['#5f577c', '#b3abd3'],
+      soft: ['#e7dffd', '#3a2e72'],
+    },
+    status: { success: '#0b7d75', warning: '#936600', danger: '#cf3560' },
+    variables: {
+      '--cake-line': jellyLine,
+      '--cake-edge': ['inset 0 0 0 3px var(--cake-line)', 'inset 0 0 0 3px var(--cake-line)'],
+      '--cake-shadow': jellyShadow(8),
+      '--cake-backdrop': ['#2c254652', '#0b0819a8'],
+      '--cake-choice-border': [
+        '3px solid color-mix(in srgb, var(--cake-primary) 70%, transparent)',
+        '3px solid color-mix(in srgb, var(--cake-accent) 70%, transparent)',
+      ],
+      '--cake-choice-radius': ['10px', '10px'],
+    },
+  },
 }
 function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig['scheme']): Pairs {
   const dark = mode === 'dark'
@@ -56,9 +93,9 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
         : '#faf7f9'
       : mix(seed, neutral, dark ? 0.91 : 0.96)
   const text = recipe ? recipe.text[index] : dark ? '#f4f3f7' : '#25232a'
-  const surface = mix(canvas, '#ffffff', dark ? 0.045 : 0.55)
-  const raised = mix(canvas, '#ffffff', dark ? 0.085 : 0.85)
-  const input = mix(canvas, '#ffffff', dark ? 0.07 : 0.8)
+  const surface = recipe?.neutrals?.surface[index] ?? mix(canvas, '#ffffff', dark ? 0.045 : 0.55)
+  const raised = recipe?.neutrals?.raised[index] ?? mix(canvas, '#ffffff', dark ? 0.085 : 0.85)
+  const input = recipe?.neutrals?.input[index] ?? mix(canvas, '#ffffff', dark ? 0.07 : 0.8)
   const inputHover = mix(input, dark ? '#ffffff' : seed, dark ? 0.035 : 0.04)
   const fill = recipe ? recipe.fill[index] : dark ? mix(seed, '#101217', 0.35) : seed
   const ink = foregroundFor(fill)
@@ -66,9 +103,9 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
   const toward = ink === '#ffffff' && !(recipe && !dark) ? '#ffffff' : '#000000'
   const hover = mix(fill, toward, 0.08)
   const active = mix(fill, toward, 0.15)
-  const soft = mix(seed, canvas, dark ? 0.77 : 0.83)
-  const softHover = mix(seed, canvas, dark ? 0.67 : 0.73)
-  let muted = mix(text, canvas, 0.35)
+  const soft = recipe?.neutrals?.soft[index] ?? mix(seed, canvas, dark ? 0.77 : 0.83)
+  const softHover = recipe?.neutrals ? mix(soft, seed, 0.12) : mix(seed, canvas, dark ? 0.67 : 0.73)
+  let muted = recipe?.neutrals?.muted[index] ?? mix(text, canvas, 0.35)
   for (const background of [canvas, surface, raised, input, inputHover]) muted = readable(muted, background)
   const result: Pairs = {
     canvas: pair(canvas, readable(text, canvas)),
@@ -96,11 +133,12 @@ function derivedPairs(seed: string, mode: ResolvedThemeMode, scheme: ThemeConfig
     danger: pair('', ''),
     dangerHover: pair('', ''),
   }
-  for (const [name, color] of [
+  for (const [name, derived] of [
     ['success', '#347747'],
     ['warning', '#936600'],
     ['danger', '#b23948'],
   ] as const) {
+    const color = recipe?.status?.[name] ?? derived
     // A tinted light canvas turns opposite status hues grey (green on red bean), so recipes tint over white.
     const base = recipe && !dark ? '#ffffff' : canvas
     const bg = mix(color, base, dark ? 0.77 : 0.87)
@@ -365,6 +403,8 @@ export function generateTheme(config: ThemeConfig, systemMode: ResolvedThemeMode
       3.1
     ),
   })
+  for (const [name, values] of Object.entries(recipes[current.scheme]?.variables ?? {}))
+    variables[name as keyof Variables] = values[dark ? 1 : 0]
   const contrastIssues: ThemeContrastIssue[] = []
   // Appearance controls always show the default automatic inks.
   for (const [name, [, foregroundName]] of Object.entries(mapping))

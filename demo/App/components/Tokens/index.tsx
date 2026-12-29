@@ -43,7 +43,9 @@ export function Tokens() {
               </div>
             ))}
           </div>
-          <p className="demo-panel-text">控件 10px，浮层 16px，大容器 28px，弹窗 32px；通过半径变量覆盖。</p>
+          <p className="demo-panel-text">
+            控件 10px，浮层 16px，大容器 28px，弹窗 32px；通过半径变量覆盖。果冻特别版为 18 / 26 / 36 / 40px。
+          </p>
         </Card>
         <Card>
           <h2 className="demo-card-title">动效时长与曲线</h2>
@@ -56,7 +58,9 @@ export function Tokens() {
             <span className="demo-token-value">150 / 200 / 250 ms</span>
             <Tag>缓出</Tag>
           </div>
-          <p className="demo-panel-text">cubic-bezier(0.29, 0, 0, 1)，自动尊重减少动态效果设置。</p>
+          <p className="demo-panel-text">
+            cubic-bezier(0.29, 0, 0, 1)，自动尊重减少动态效果设置。果冻特别版用弹簧曲线，时长 420 / 560 / 680 ms。
+          </p>
         </Card>
       </div>
       <Card>
